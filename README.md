@@ -1,8 +1,8 @@
-# Link Development — Laravel Base Code
+# Tech Hub
 
 Shared **Laravel 12 API + Filament admin** starter used as the backend base for Link Development SA projects (DDD, repositories, Core helpers, Cursor rules/skills).
 
-Current product built on this base: **Mabiti (مبيتي)** — short-term rental management. Spec: `docs/SRS_Mabiti.docx`.
+Current product built on this base: **Mabiti (مبيتي)** — short-term rental management. Spec: `docs/SRS_Tech Hub.docx`.
 
 > **Git:** day-to-day work uses remote `origin` (product repo). Remote `base` (`base_code_backend`) is only for publishing/syncing this starter — add it when needed, push, then remove it.
 
