@@ -1,0 +1,54 @@
+---
+description: Simple and clean PHP code — reuse helpers, match siblings, no overengineering
+alwaysApply: true
+---
+
+# Simple & clean code
+
+Write the smallest clear change that fits Mabiti skills and sibling files. Prefer boring, readable code over clever abstractions.
+
+## Defaults
+
+- **PSR-12**, typed properties/params/returns, early returns over deep nesting
+- **Match siblings** in the same domain before inventing a new pattern
+- **Reuse** Core helpers / rules / enums — do not duplicate phone, email, OTP, labeled status, locale, or notification shaping
+- **One job per class/method** — extract only when a real second responsibility appears
+- **Name for intent** — `$property`, `store()`, `PropertyStatusEnum` — not `$data2`, `handle()`, `Status`
+
+## Do
+
+- Thin methods; push domain rules into services, queries into repositories
+- Prefer existing enums + `ApiLabeledValue` / `ApiLocalizedValue` over ad-hoc maps
+- Lang keys in `en` + `ar` together (`errors.php`, `logic.php`, `attributes`, `validation_custom`)
+- Keep controllers to: validate → DTO → service → Resource → `responseSuccess`
+- Delete dead code you replace; do not leave commented-out blocks
+
+## Do not
+
+- Over-engineer: no extra interfaces, factories, events, or base classes “for later”
+- Mix layers (Eloquent in controllers, HTTP in services, business logic in Resources)
+- Hardcode magic strings/numbers that belong in enums or lang files
+- Add `useMemo`-style premature optimization, unused params, or speculative features
+- Expand scope beyond the request — no drive-by refactors of unrelated files
+- Invent parallel helpers when `PhoneHelper`, `StrictEmail`, `OtpHelper`, `ApiLabeledValue`, `ApiLocalizedValue`, or `UnifiedNotificationData` already cover the case
+
+## Clean vs clever
+
+```php
+// ❌ Clever / noisy
+$result = collect($items)->filter(fn ($i) => $i->status === 1)->map(...)->values()->all();
+
+// ✅ Clear when a repository/scope exists
+return $this->repository->listActive();
+```
+
+```php
+// ❌ Duplicate validation
+if (!preg_match('/^05/', $phone)) { ... }
+
+// ✅ Shared helper
+$phone = PhoneHelper::normalize($phone);
+if (! PhoneHelper::isValidSaudiMobile($phone)) { ... }
+```
+
+Skills to follow when generating code: `create-domain-module`, `generate-form-request`, `generate-dto`, `core-helpers`, `api-labeled-status`, `model-accessors`.

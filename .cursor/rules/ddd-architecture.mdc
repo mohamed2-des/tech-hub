@@ -1,0 +1,47 @@
+---
+description: Mabiti DDD layer rules — thin controllers, DTOs, services, repositories
+alwaysApply: true
+---
+
+# DDD architecture (layers)
+
+Follow skills: `review-architecture`, `create-domain-module`, `generate-crud-api`, `create-repository`.
+
+```
+Controller → Form Request → DTO → Service → Repository → Model
+                              ↓
+                          Resource → responseSuccess
+```
+
+## Layer allow / deny
+
+| Layer | Do | Do not |
+|-------|-----|--------|
+| **Controller** | Inject service, Form Request, DTO, Resource, `responseSuccess` | Business `if`s, Eloquent, `$request->validate()`, `DB::`, `response()->json()` |
+| **Form Request** | `rules()`, `prepareForValidation()`, `withValidator()`, `attributes()` | Business rules, service/repo calls |
+| **DTO** | Typed props, `DTOInterface::fromRequest()` | DB, HTTP, validation |
+| **Service** | Business rules, transactions, repositories | HTTP responses, request objects |
+| **Repository** | Queries / persistence only (`app/Models/{Model}/`) | Auth, pricing, domain decisions |
+| **Resource** | Shape API data | Queries, business logic |
+| **Model** | Relations, casts, scopes, accessor traits | Fat inline accessors |
+
+## Must
+
+- Pass validated data to services as DTOs — not raw arrays when a DTO exists
+- Repositories under `app/Models/{Model}/` — never under `app/Domain/`
+- Enums under `app/Enums/{Model}/`; status in API via `ApiLabeledValue` → `{ id, name }`
+- Reuse Core helpers (`PhoneHelper`, `StrictEmail`, `OtpHelper`, …) — skill `core-helpers`
+
+## Anti-patterns
+
+```php
+// ❌ Controller
+$data = $request->validate([...]);
+$model = Model::create($data);
+return response()->json($model);
+
+// ✅ Controller
+$dto = EntityDTO::fromRequest($request->validated());
+$entity = $this->service->store($dto);
+return responseSuccess(new EntityResource($entity), getLogicLang('create_success'));
+```

@@ -1,0 +1,32 @@
+---
+description: Never refresh, wipe, or reseed the local DB unless the user explicitly asks
+alwaysApply: true
+---
+
+# Do not refresh the database
+
+Never refresh, wipe, rebuild, or reseed the **local/app** database unless the user explicitly asks in that prompt.
+
+## Forbidden unless the user explicitly asks
+
+Examples of explicit asks: includes `--fresh`, or clear wording such as "refresh the database", "migrate:fresh", "أعد بناء قاعدة البيانات", "افرغ الداتابيز", "seed the database".
+
+Without that, do **not** run:
+
+- `php artisan migrate:fresh` / `migrate:fresh --seed`
+- `php artisan db:wipe` / `schema:fresh` (or equivalent)
+- Any command that drops all tables or recreates the schema from scratch
+- `php artisan db:seed` / `DatabaseSeeder` / full reseed "to fix things"
+- Suggesting or defaulting to a DB reset / reseed after normal coding tasks
+
+## Allowed without an explicit refresh ask
+
+- Forward-only `php artisan migrate` when a new migration must be applied
+- Running a **specific** seeder **only** when the user asked for that seeder
+- Feature/unit tests using `RefreshDatabase` / in-memory SQLite (test DB only — never the app DB)
+
+## Default behavior
+
+- Implement features and tests against the existing DB state
+- Do not reseed demo/admin data after every change
+- Do not "clean up" local data by refreshing between prompts

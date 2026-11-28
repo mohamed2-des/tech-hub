@@ -1,0 +1,63 @@
+---
+description: Mabiti DDD layers, Core helpers, Enums, and project conventions
+alwaysApply: true
+---
+
+# Mabiti architecture
+
+Mabiti (مبيتي) is a short-term rental management platform (owners, workers, admin). Spec: `docs/SRS_Mabiti.docx` / `docs/SRS_Mabiti_extracted.txt`. This repo is the Laravel API + Filament admin base — build Mabiti domains on top of it.
+
+```
+Controller → Form Request → DTO → Service → Repository → Model
+                              ↓
+                          Resource → responseSuccess
+```
+
+## Layers
+
+- Controllers stay thin: no business logic, no Eloquent, no `$request->validate()`
+- Form Requests: `rules()` + `prepareForValidation` / `withValidator` as needed
+- Pass data to services as DTOs (`App\Core\Interfaces\DTOInterface::fromRequest()`)
+- Repositories live in `app/Models/{ModelName}/` — never inside `app/Domain/`
+- Responses: `responseSuccess` / `responseError` + API Resources — never `response()->json()`
+
+## Core helpers & rules (use these — do not reinvent)
+
+| Class | Path | Use for |
+|-------|------|---------|
+| `DTOInterface` | `app/Core/Interfaces/DTOInterface.php` | Every DTO: `fromRequest(array $array)` |
+| `StrictEmail` | `app/Core/Rules/StrictEmail.php` | Email validation (strict + regex) in Form Requests |
+| `PhoneHelper` | `app/Core/Helpers/PhoneHelper.php` | Saudi phone normalize / validate / variants / uniqueness |
+| `OtpHelper` | `app/Core/Helpers/OtpHelper.php` | OTP TTL (60s), expireAt, remainingSeconds, isActive |
+| `ApiLabeledValue` | `app/Core/Helpers/ApiLabeledValue.php` | Enum/status in Resources → `{ id, name }` (+ optional colors) |
+| `ApiLocalizedValue` | `app/Core/Helpers/ApiLocalizedValue.php` | Spatie/translatable → single locale string in Resources |
+| `UnifiedNotificationData` | `app/Core/Helpers/UnifiedNotificationData.php` | Notification `data` shape for list API + FCM |
+
+Details: skills `core-helpers` and `api-labeled-status`.
+
+## Enums (required layout)
+
+Same pattern as Angz: one mini-folder per model under `app/Enums/`.
+
+```
+app/Enums/
+├── Shared/              → StatusEnum, LangEnum, WeekEnum, …
+├── User/                → RoleEnum, GenderEnum, …
+├── Purchase/            → PurchaseEnum, PaymentMethodEnum, …
+├── SystemNotification/  → NotificationEnum, …
+├── Property/            → (add when building)
+└── Booking/             → (add when building)
+```
+
+- Path: `app/Enums/{Model}/{Name}Enum.php` · Namespace: `App\Enums\{Model}`
+- Status/type in Resources: `{ id, name }` via `ApiLabeledValue` — **no** `label` key
+- **Never** `app/Core/Enums/` or flat `app/Enums/{Name}Enum.php`
+
+## Bounded contexts
+
+- `app/Domain/Core/` — mobile/API
+- `app/Domain/Dashboard/` — Filament admin
+
+## Schema / DB
+
+Prefer forward migrations. Never `migrate:fresh` unless the user explicitly asks.
