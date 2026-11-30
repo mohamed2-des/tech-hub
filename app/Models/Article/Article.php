@@ -1,0 +1,79 @@
+<?php
+
+namespace App\Models\Article;
+
+use App\Models\Article\Traits\CalculatesReadingTime;
+use App\Models\ArticleCategory\ArticleCategory;
+use App\Models\BaseModel;
+use App\Models\RssFeed\RssFeed;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class Article extends BaseModel
+{
+    use CalculatesReadingTime, SoftDeletes;
+
+    protected $translatable = ['title', 'excerpt', 'body'];
+
+    protected $fillable = [
+        'title',
+        'excerpt',
+        'body',
+        'slug',
+        'article_category_id',
+        'rss_feed_id',
+        'source',
+        'source_name',
+        'source_url',
+        'image_url',
+        'reading_minutes',
+        'lang',
+        'is_featured',
+        'is_active',
+        'published_at',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'source' => 'integer',
+            'lang' => 'integer',
+            'reading_minutes' => 'integer',
+            'is_featured' => 'boolean',
+            'is_active' => 'boolean',
+            'published_at' => 'datetime',
+        ];
+    }
+
+    public function registerMediaCollections(): void
+    {
+        $this->addMediaCollection('cover')
+            ->useDisk('public')
+            ->singleFile()
+            ->acceptsMimeTypes(['image/jpeg', 'image/jpg', 'image/png', 'image/webp']);
+    }
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(ArticleCategory::class, 'article_category_id');
+    }
+
+    public function feed(): BelongsTo
+    {
+        return $this->belongsTo(RssFeed::class, 'rss_feed_id');
+    }
+
+    /** Published = active and its publish time has come. */
+    public function scopePublished(Builder $query): Builder
+    {
+        return $query->where('is_active', true)
+            ->where(fn (Builder $q) => $q->whereNull('published_at')->orWhere('published_at', '<=', now()));
+    }
+
+    /** Uploaded cover first, then the remote image of an RSS item. */
+    public function getCoverUrlAttribute(): ?string
+    {
+        return $this->getFirstMediaUrl('cover') ?: $this->image_url;
+    }
+}

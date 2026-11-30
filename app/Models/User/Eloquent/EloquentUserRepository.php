@@ -69,26 +69,4 @@ class EloquentUserRepository extends EloquentBaseRepository implements UserRepos
 
 
 
-    public function getUserBalance($user): float
-    {
-        return $user->balance / 100;
-    }
-
-    public function getUserTransactions($user, ?\DateTime $startDate = null)
-    {
-        $query = $user->transactions()->orderBy('created_at', 'desc');
-
-        if ($startDate) {
-            $query->where('created_at', '>=', $startDate);
-        }
-
-        return $query->get();
-    }
-
-    public function depositToUserWallet($user, float $amount, array $meta = []): void
-    {
-        $user->deposit($amount * 100, $meta);
-    }
-
-   
 }

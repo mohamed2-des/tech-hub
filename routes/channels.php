@@ -1,20 +1,11 @@
 <?php
 
-use Illuminate\Support\Facades\Broadcast;
-
 /*
 |--------------------------------------------------------------------------
 | Broadcast Channels
 |--------------------------------------------------------------------------
 |
-| Here you may register all of the event broadcasting channels that your
-| application supports. The given channel authorization callbacks are
-| used to check if an authenticated user can listen to the channel.
+| No broadcast channels are used yet. Register channel authorization
+| callbacks here when real-time features are added.
 |
 */
-Broadcast::routes(['middleware' => ['auth:user']]);
-
-Broadcast::channel('chat.{chat_id}', function ($user, $chat_id) {
-    return $user->canAccessChat($chat_id);
-});
-

@@ -2,11 +2,7 @@
 
 namespace App\Providers;
 
-use App\Models\Order\Order;
-use App\Models\Reservation\Reservation;
-use App\Models\LoyaltyPoint\LoyaltyPoint;
 use Illuminate\Support\ServiceProvider;
-use App\Observers\LoyaltyPointObserver;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -25,6 +21,6 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        LoyaltyPoint::observe(LoyaltyPointObserver::class);
+        //
     }
 }

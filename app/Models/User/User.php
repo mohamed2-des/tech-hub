@@ -5,32 +5,24 @@ namespace App\Models\User;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 
 use Filament\Panel;
-use App\Models\Cart\Cart;
-use App\Models\Chat\Chat;
 use App\Enums\User\RoleEnum;
 use App\Core\Traits\Filterable;
-use App\Models\Rating\Rating;
 use Laravel\Sanctum\HasApiTokens;
 use Spatie\MediaLibrary\HasMedia;
-use Bavix\Wallet\Traits\HasWallet;
-use Bavix\Wallet\Interfaces\Wallet;
-use App\Models\Technician\Technician;
 use Spatie\Permission\Traits\HasRoles;
 use Illuminate\Notifications\Notifiable;
 use Spatie\Translatable\HasTranslations;
 use Filament\Models\Contracts\FilamentUser;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use App\Models\SystemNotification\SystemNotification;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
-class User extends Authenticatable implements FilamentUser, HasMedia, Wallet
+class User extends Authenticatable implements FilamentUser, HasMedia
 {
     use HasFactory, Notifiable, HasTranslations, Filterable, InteractsWithMedia, SoftDeletes;
     use HasApiTokens;
     use HasRoles;
-    use HasWallet;
 
     protected static function newFactory()
     {
@@ -84,30 +76,4 @@ class User extends Authenticatable implements FilamentUser, HasMedia, Wallet
         return $this->belongsTo(\App\Models\City\City::class, 'city_id');
     }
 
-
-    public function ratings()
-    {
-        return $this->hasMany(\App\Models\Rating\Rating::class, 'rated_user_id');
-    }
-
-    public function canAccessChat($chat_id)
-    {
-        $chat = Chat::find($chat_id);
-        if (!$chat) {
-            return false;
-        }
-        if ($this->type == RoleEnum::CLIENT->value && $chat->user_id == $this->id) {
-            return true;
-        }
-       
-        if ($this->type == RoleEnum::ADMIN->value) {
-            return true;
-        }
-        return false;
-    }
-
-    public function receivedRatings()
-    {
-        return $this->hasMany(Rating::class, 'rated_user_id');
-    }
 }

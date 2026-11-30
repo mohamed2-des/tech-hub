@@ -22,23 +22,11 @@ return [
     'cannot_delete_account_with_active_orders'=>'لا يمكن حذف الحساب بسبب وجود طلبات نشطة.',
     'logout_success'=>'تم تسجيل الخروج بنجاح.',
     // Coupon validation messages
-    'coupon.invalid_code' => 'كود الكوبون غير صحيح',
-    'coupon.unavailable' => 'الكوبون غير متاح للاستخدام',
-    'coupon.user_limit_exceeded' => 'لقد وصلت للحد الأقصى لاستخدام هذا الكوبون',
     'reservation_create_alert:number' => 'تم إنشاء الحجز  لديك :number دقيقة للدفع قبل أن يُلغي الحجز',
-    'reservation_expired' => 'لقد تجاوزت الحد الأقصى لوقت الانتظار للدفع',
-    'reservation_not_expired' => 'الحجز لا يزال صالحًا',
-    'reservation_not_found' => 'الحجز غير موجود',
-    'reservation_time_must_be_future' => 'عند الحجز لليوم، يجب أن يكون الوقت على الأقل بعد ساعة من الآن',
     'create_error' => 'حدث خطأ أثناء إنشاء الحجز',
 
 
     // Payment messages
-    'payment_processed_successfully' => 'تمت عملية الدفع بنجاح',
-    'insufficient_wallet_balance' => 'رصيد المحفظة غير كافٍ',
-    'reservation_payment_failed' => 'فشلت عملية الدفع، يرجى المحاولة مرة أخرى',
-    'reservation_not_in_payment_status' => 'الحجز ليس في حالة انتظار الدفع',
-    'reservation_not_in_payment_status_or_expired' => 'الحجز ليس في حالة انتظار الدفع أو منقضي',
 
 
 
@@ -56,15 +44,8 @@ return [
 
     // Contact and Rating messages
     'contact_submitted_successfully' => 'تم إرسال رسالتك بنجاح',
-    'rateUserd_successfully' => 'تم التقييم بنجاح',
-    'ratings_fetched_successfully' => 'تم جلب التقييمات بنجاح',
 
     // Payment Methods
-    'refunded' => 'مسترد',
-    'pay_when_arrive' => 'الدفع عند الوصول',
-    'apple_pay' => 'آبل باي',
-    'master_card' => 'بطاقة ائتمان',
-    'visa' => 'فيزا',
 
     // OTP messages
     'invalid_otp' => 'رمز التحقق غير صحيح',
@@ -83,15 +64,18 @@ return [
     'profile_update_success' => 'تم تحديث الملف الشخصي بنجاح',
 
     // Coupon messages
-    'coupon_applied_success' => 'تم تطبيق الكوبون بنجاح',
-    'coupon_removed_success' => 'تم إزالة الكوبون بنجاح',
 
     // Chat messages
-    'chat_is_locked' => 'المحادثة مغلقة',
-    'messages_retrieved_successfully' => 'تم جلب الرسائل بنجاح',
-    'message_sent_successfully' => 'تم إرسال الرسالة بنجاح',
 
     // Payment messages
-    'payment_initiated_success' => 'تم الدفع بنجاح',
 
+
+    // Web: articles & newsletter
+    'article_source_manual' => 'فريق التحرير',
+    'article_source_rss' => 'مصدر خارجي',
+    'newsletter_subscribed' => 'تم اشتراكك في النشرة. سيصلك العدد الأول هذا الأسبوع.',
+    'rss_invalid_feed' => 'تعذّرت قراءة المصدر: الرابط لا يعيد خلاصة RSS أو Atom صالحة.',
+    'rss_import_done' => 'تم استيراد :count مقال جديد.',
+    'rss_sync_success' => 'ناجحة',
+    'rss_sync_failed' => 'فشلت',
 ];

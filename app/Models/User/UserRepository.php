@@ -14,8 +14,4 @@ interface UserRepository extends BaseRepository
     public function adminDeleteMany($ids);
     public function createRelatedDataOfTechnical($user,$data);
 
-    // Wallet operations
-    public function getUserBalance($user): float;
-    public function getUserTransactions($user, ?\DateTime $startDate = null);
-    public function depositToUserWallet($user, float $amount, array $meta = []): void;
 }

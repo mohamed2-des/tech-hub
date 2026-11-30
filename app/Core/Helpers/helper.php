@@ -71,54 +71,6 @@ if (!function_exists('responsePagination')) {
 }
 
 
-if (!function_exists('pointInPolygon')) {
-    function pointInPolygon(array $point, array $polygon): bool
-    {
-        $x = $point['lat'];
-        $y = $point['lng'];
-        $inside = false;
-
-        $n = count($polygon);
-        for ($i = 0, $j = $n - 1; $i < $n; $j = $i++) {
-            $xi = $polygon[$i]['lat'];
-            $yi = $polygon[$i]['lng'];
-            $xj = $polygon[$j]['lat'];
-            $yj = $polygon[$j]['lng'];
-
-            $intersect = (($yi > $y) != ($yj > $y))
-                && ($x < ($xj - $xi) * ($y - $yi) / ($yj - $yi) + $xi);
-
-            if ($intersect) {
-                $inside = !$inside;
-            }
-        }
-        return $inside;
-    }
-}
-
-
-if (!function_exists('isPointInZone')) {
-    /**
-     * Check if a point (lat, lng) is inside a zone's polygon
-     *
-     * @param float $lat Latitude of the point
-     * @param float $lng Longitude of the point
-     * @param \App\Models\Zone\Zone $zone The zone to check against
-     * @return bool True if point is inside the zone, false otherwise
-     */
-    function isPointInZone(float $lat, float $lng, $zone): bool
-    {
-        $polygon = $zone->coordinates;
-
-        if (empty($polygon)) {
-            return false;
-        }
-
-        $point = ['lat' => $lat, 'lng' => $lng];
-        return pointInPolygon($point, $polygon);
-    }
-}
-
 if(!function_exists('settings')){
     function settings()
     {

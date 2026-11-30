@@ -1,0 +1,65 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Policies\Article;
+
+use Illuminate\Foundation\Auth\User as AuthUser;
+use App\Models\Article\Article;
+use Illuminate\Auth\Access\HandlesAuthorization;
+
+class ArticlePolicy
+{
+    use HandlesAuthorization;
+    
+    public function viewAny(AuthUser $authUser): bool
+    {
+        return $authUser->can('ViewAny:Article');
+    }
+
+    public function view(AuthUser $authUser, Article $article): bool
+    {
+        return $authUser->can('View:Article');
+    }
+
+    public function create(AuthUser $authUser): bool
+    {
+        return $authUser->can('Create:Article');
+    }
+
+    public function update(AuthUser $authUser, Article $article): bool
+    {
+        return $authUser->can('Update:Article');
+    }
+
+    public function delete(AuthUser $authUser, Article $article): bool
+    {
+        return $authUser->can('Delete:Article');
+    }
+
+    public function deleteAny(AuthUser $authUser): bool
+    {
+        return $authUser->can('DeleteAny:Article');
+    }
+
+    public function restore(AuthUser $authUser, Article $article): bool
+    {
+        return $authUser->can('Restore:Article');
+    }
+
+    public function restoreAny(AuthUser $authUser): bool
+    {
+        return $authUser->can('RestoreAny:Article');
+    }
+
+    public function forceDelete(AuthUser $authUser, Article $article): bool
+    {
+        return $authUser->can('ForceDelete:Article');
+    }
+
+    public function forceDeleteAny(AuthUser $authUser): bool
+    {
+        return $authUser->can('ForceDeleteAny:Article');
+    }
+
+}

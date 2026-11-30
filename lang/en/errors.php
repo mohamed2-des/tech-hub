@@ -125,4 +125,10 @@ return [
     // FCM Token
     'fcm_token_field_must_be_string' => 'FCM token must be a string.',
 
+
+    // Web: articles & newsletter
+    'article_category_not_found' => 'This section does not exist.',
+    'newsletter_email_required' => 'Enter your email address.',
+    'newsletter_email_invalid' => 'Enter a valid email, like name@example.com.',
+    'newsletter_already_subscribed' => 'This email is already subscribed.',
 ];

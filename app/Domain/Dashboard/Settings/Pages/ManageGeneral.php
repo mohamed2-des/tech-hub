@@ -27,10 +27,6 @@ class ManageGeneral extends SettingsPage
                                     ->label(__('dashboard.Otp Resend Duration'))
                                     ->translateLabel()
                                     ->required(),
-                                TextInput::make('app_percentage')
-                                    ->label(__('dashboard.App Percentage'))
-                                    ->translateLabel()
-                                    ->required(),
                             ])
                             ->columns(2)
                             ->columnSpanFull(),

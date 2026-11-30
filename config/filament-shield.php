@@ -168,6 +168,13 @@ return [
                 'update',
                 'delete',
             ],
+            // Articles use soft deletes: admins can restore or permanently delete them
+            \App\Domain\Dashboard\Articles\ArticleResource::class => [
+                'restore',
+                'restoreAny',
+                'forceDelete',
+                'forceDeleteAny',
+            ],
         ],
         'exclude' => [
             //
