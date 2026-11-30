@@ -28,7 +28,8 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
-    // Reader sign-in with Google (Socialite). Redirect URI: {APP_URL}/api/v1/web/auth/google/callback
+    // Reader sign-in with Google (Socialite). Locally the redirect URI goes through the Vite proxy:
+    // http://localhost:5173/api/v1/web/auth/google/callback (Google rejects .test domains)
     'google' => [
         'client_id' => env('GOOGLE_CLIENT_ID'),
         'client_secret' => env('GOOGLE_CLIENT_SECRET'),
