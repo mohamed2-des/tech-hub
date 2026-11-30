@@ -9,6 +9,7 @@ class ArticleFilterDTO implements DTOInterface
     public function __construct(
         public ?string $category = null,
         public ?string $search = null,
+        public ?int $lang = null,
         public int $per_page = 12,
     ) {}
 
@@ -17,6 +18,7 @@ class ArticleFilterDTO implements DTOInterface
         return new self(
             category: $data['category'] ?? null,
             search: $data['search'] ?? null,
+            lang: isset($data['lang']) ? (int) $data['lang'] : null,
             per_page: (int) ($data['per_page'] ?? 12),
         );
     }

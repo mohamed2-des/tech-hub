@@ -17,7 +17,7 @@ class ArticleService
 
     public function list(ArticleFilterDTO $filter)
     {
-        return $this->articleRepository->webPaginate($filter->category, $filter->search, $filter->per_page);
+        return $this->articleRepository->webPaginate($filter->category, $filter->search, $filter->lang, $filter->per_page);
     }
 
     public function featured()

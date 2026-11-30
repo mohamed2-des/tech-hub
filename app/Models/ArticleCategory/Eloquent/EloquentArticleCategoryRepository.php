@@ -45,6 +45,10 @@ class EloquentArticleCategoryRepository extends EloquentBaseRepository implement
 
     public function webActive()
     {
-        return $this->model::where('is_active', true)->orderBy('order')->get();
+        // Only sections with something to read, so a tab never opens an empty list
+        return $this->model::where('is_active', true)
+            ->whereHas('articles', fn ($q) => $q->published())
+            ->orderBy('order')
+            ->get();
     }
 }

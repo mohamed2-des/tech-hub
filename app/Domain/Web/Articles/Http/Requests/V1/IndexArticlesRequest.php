@@ -2,7 +2,9 @@
 
 namespace App\Domain\Web\Articles\Http\Requests\V1;
 
+use App\Enums\Shared\LangEnum;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class IndexArticlesRequest extends FormRequest
 {
@@ -25,6 +27,7 @@ class IndexArticlesRequest extends FormRequest
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:50'],
             'category' => ['sometimes', 'nullable', 'string', 'exists:article_categories,slug'],
             'search' => ['sometimes', 'nullable', 'string', 'max:100'],
+            'lang' => ['sometimes', 'nullable', 'integer', Rule::in(array_map(fn (LangEnum $lang) => $lang->value, LangEnum::cases()))],
         ];
     }
 

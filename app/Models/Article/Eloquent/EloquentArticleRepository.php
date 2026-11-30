@@ -6,6 +6,14 @@ use App\Repositories\EloquentBaseRepository;
 
 class EloquentArticleRepository extends EloquentBaseRepository implements ArticleRepository
 {
+    /** Translatable fields the web search looks in: [column, JSON path] */
+    private const SEARCHABLE_JSON_PATHS = [
+        ['title', '$.ar'],
+        ['title', '$.en'],
+        ['excerpt', '$.ar'],
+        ['excerpt', '$.en'],
+    ];
+
     public function adminCreate($data)
     {
         return $this->model::create($data);
@@ -43,15 +51,22 @@ class EloquentArticleRepository extends EloquentBaseRepository implements Articl
         return $this->model::whereIn('id', $ids)->delete();
     }
 
-    public function webPaginate(?string $categorySlug, ?string $search, int $perPage)
+    public function webPaginate(?string $categorySlug, ?string $search, ?int $lang, int $perPage)
     {
+        // Case-insensitive, with % and _ typed by the reader treated as literal characters
+        $like = $search !== null && $search !== '' ? '%'.addcslashes(mb_strtolower($search), '%_\\').'%' : null;
+
         return $this->model::query()
             ->published()
             ->with(['category', 'media'])
             ->when($categorySlug, fn ($q) => $q->whereHas('category', fn ($c) => $c->where('slug', $categorySlug)))
-            ->when($search, fn ($q) => $q->where(fn ($s) => $s
-                ->where('title->ar', 'like', "%{$search}%")
-                ->orWhere('title->en', 'like', "%{$search}%")))
+            ->when($lang, fn ($q) => $q->where('lang', $lang))
+            ->when($like, fn ($q) => $q->where(function ($s) use ($like) {
+                // JSON values compare with a binary collation in MySQL, so lower-case both sides
+                foreach (self::SEARCHABLE_JSON_PATHS as [$column, $path]) {
+                    $s->orWhereRaw("LOWER(JSON_EXTRACT({$column}, ?)) LIKE ?", [$path, $like]);
+                }
+            }))
             ->orderByDesc('published_at')
             ->orderByDesc('id')
             ->paginate($perPage);
