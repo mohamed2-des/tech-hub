@@ -27,6 +27,11 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->api(append: [
             \App\Http\Middleware\SetApiLocale::class,
         ]);
+
+        // Interactions need a confirmed email (JSON 403 instead of Laravel's redirect)
+        $middleware->alias([
+            'verified' => \App\Http\Middleware\EnsureReaderEmailIsVerified::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
 
@@ -141,6 +146,10 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Handle RuntimeException
         $exceptions->render(function (RuntimeException $e, Request $request) use ($isApiRequest, $formatResponse) {
+            // HttpException extends RuntimeException: let its own handler keep the real status (403, 409…)
+            if ($e instanceof HttpException) {
+                return null;
+            }
             if ($isApiRequest($request)) {
                 return $formatResponse('runtime_error', $e->getMessage() ?: 'Runtime error', 422);
             }

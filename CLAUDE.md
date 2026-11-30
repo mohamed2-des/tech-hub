@@ -73,7 +73,7 @@ app/
 │   ├── Property/        ← PropertyStatusEnum …
 │   └── {Model}/         ← one mini-folder per model
 └── Core/
-    ├── Helpers/         ← PhoneHelper, OtpHelper, ApiLabeledValue …
+    ├── Helpers/         ← ApiLabeledValue, ApiLocalizedValue, helper.php …
     ├── Interfaces/      ← DTOInterface
     ├── Rules/           ← StrictEmail
     └── Traits/          ← shared reusable logic (EvaluatesShiftHours …)
@@ -92,6 +92,8 @@ Repositories **always** live in `app/Models/{ModelName}/` — never inside `app/
 ---
 
 ## Core Helpers — Use These, Never Reinvent
+
+> Tech Hub (2026-12-01): the rental template's `PhoneHelper`, `OtpHelper` and `UnifiedNotificationData` were removed with phone/OTP auth and FCM. Readers sign in by email or Google (`app/Domain/Web/Auth`); validate emails with `StrictEmail`.
 
 ### DTOInterface — `app/Core/Interfaces/DTOInterface.php`
 
@@ -115,22 +117,6 @@ class EntityDTO implements DTOInterface
 }
 ```
 
-### PhoneHelper — `app/Core/Helpers/PhoneHelper.php`
-
-Saudi mobile only. Store form: `5XXXXXXXX`.
-
-```php
-// In prepareForValidation():
-$this->merge(['phone' => PhoneHelper::normalize($this->input('phone'))]);
-
-// In withValidator() — after early-return if errors exist:
-if ($this->filled('phone') && ! PhoneHelper::isValidSaudiMobile($this->input('phone'))) {
-    $validator->errors()->add('phone', getVdLang('phone_must_be_valid_saudi_number'));
-}
-```
-
-Method is `isValidSaudiMobile`, not `isValid`. Never write a parallel phone regex.
-
 ### StrictEmail — `app/Core/Rules/StrictEmail.php`
 
 ```php
@@ -138,16 +124,6 @@ Method is `isValidSaudiMobile`, not `isValid`. Never write a parallel phone rege
 ```
 
 Never use bare `email` rule alone when this field is the project standard.
-
-### OtpHelper — `app/Core/Helpers/OtpHelper.php`
-
-TTL = 60 seconds. Use in services only — never hardcode `addMinute()` or `60`.
-
-```php
-$user->otp_expire_at = OtpHelper::expireAt();
-OtpHelper::isActive($user->otp_expire_at);
-OtpHelper::remainingSeconds($user->otp_expire_at);
-```
 
 ### ApiLabeledValue — Resources (enum/status/type fields)
 
@@ -166,18 +142,6 @@ Every status/type/enum field in an API response must be `{ id, name }`. Never re
 ```
 
 Never hand-roll `$model->getTranslation(...)` in a Resource.
-
-### UnifiedNotificationData — notifications + FCM
-
-```php
-// API Resource:
-'data' => UnifiedNotificationData::normalize($this->data),
-
-// FCM send:
-$fcmData = UnifiedNotificationData::forFcm(['property_id' => $id, 'status' => $status]);
-```
-
-When adding a new payload field: update `keys()` first, then all producers.
 
 ---
 
@@ -203,42 +167,30 @@ app/Enums/Shared/StatusEnum.php             → App\Enums\Shared\StatusEnum
 Read a sibling request in the same bounded context first.
 
 ```php
-class StoreEntityRequest extends FormRequest
+class RegisterRequest extends FormRequest   // app/Domain/Web/Auth/Http/Requests/V1
 {
     public function authorize(): bool { return true; }
 
     protected function prepareForValidation(): void
     {
-        if ($this->filled('phone')) {
-            $this->merge(['phone' => PhoneHelper::normalize($this->input('phone'))]);
-        }
+        $this->merge(['email' => mb_strtolower(trim((string) $this->input('email')))]);
     }
 
     public function rules(): array
     {
         return [
-            'name'   => ['required', 'string', 'max:255'],
-            'email'  => ['required', 'string', new StrictEmail()],
-            'phone'  => ['required', 'string'],
-            'status' => ['required', 'integer', Rule::in(PropertyStatusEnum::getValues())],
+            'name'        => ['required', 'string', 'min:2', 'max:80'],
+            'email'       => ['required', 'string', 'max:255', new StrictEmail(getVdLang('auth_email_invalid')), Rule::unique('users', 'email')],
+            'password'    => ['required', 'string', 'confirmed', Password::min(8)->letters()->numbers()],
+            'interests.*' => ['integer', Rule::exists('article_categories', 'id')->where('is_active', true)],
         ];
     }
 
-    public function withValidator(Validator $validator): void
-    {
-        $validator->after(function (Validator $validator): void {
-            if ($validator->errors()->isNotEmpty()) return;
-            if ($this->filled('phone') && ! PhoneHelper::isValidSaudiMobile($this->input('phone'))) {
-                $validator->errors()->add('phone', getVdLang('phone_must_be_valid_saudi_number'));
-            }
-        });
-    }
-
-    public function attributes(): array
+    // Web modules keep custom messages next to the rules (sibling pattern: Newsletter, Auth)
+    public function messages(): array
     {
         return [
-            'phone' => __('attributes.phone'),
-            'email' => __('attributes.email'),
+            'email.unique' => getVdLang('auth_email_taken'),
         ];
     }
 }
@@ -249,7 +201,7 @@ class StoreEntityRequest extends FormRequest
 | Message type | File | Helper |
 |---|---|---|
 | Standard rule messages | `lang/{locale}/validation_custom.php` | auto |
-| Field labels | `lang/{locale}/attributes.php` | `attributes()` |
+| Field labels | `lang/{locale}/validation.php` → `attributes` array (global) | automatic |
 | Custom `withValidator` errors | `lang/{locale}/errors.php` | `getVdLang('key')` |
 | Service / business messages | `lang/{locale}/logic.php` | `getLogicLang('key')` |
 

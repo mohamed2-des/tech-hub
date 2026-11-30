@@ -2,22 +2,10 @@
 
 namespace App\Domain\Core\Shared\Services\V1;
 
-use App\Models\City\CityRepository;
-use App\Models\User\UserRepository;
 use App\Settings\MediaSettings;
 
 class SharedService
 {
-    public function __construct(
-        private CityRepository $cityRepository,
-        private UserRepository $userRepository,
-    ) {}
-
-    public function getCities()
-    {
-        return $this->cityRepository->adminIndex();
-    }
-
     public function getMedia()
     {
         return app(MediaSettings::class)->toArray();
@@ -36,13 +24,6 @@ class SharedService
     public function getAboutUs()
     {
         return $this->localizedContent('about_us');
-    }
-
-    public function changeUserLanguage($user, $language)
-    {
-        $this->userRepository->adminUpdate($user, ['lang' => (int) $language]);
-
-        return true;
     }
 
     private function localizedContent(string $key): string

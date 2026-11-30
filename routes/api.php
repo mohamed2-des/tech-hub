@@ -1,10 +1,12 @@
 <?php
 
-use App\Domain\Core\Auth\Http\Controllers\V1\AuthController;
 use App\Domain\Core\ContactUs\Http\Controllers\V1\ContactUsController;
 use App\Domain\Core\Faq\Http\Controllers\V1\FaqController;
 use App\Domain\Core\Shared\Http\Controllers\V1\SharedController;
+use App\Domain\Web\Account\Http\Controllers\V1\AccountController;
 use App\Domain\Web\Articles\Http\Controllers\V1\ArticleController;
+use App\Domain\Web\Auth\Http\Controllers\V1\AuthController;
+use App\Domain\Web\Auth\Http\Controllers\V1\GoogleAuthController;
 use App\Domain\Web\Newsletter\Http\Controllers\V1\NewsletterController;
 use Illuminate\Support\Facades\Route;
 
@@ -12,7 +14,7 @@ Route::prefix('v1')->group(function () {
 
     /*
     |--------------------------------------------------------------------------
-    | Web Frontend Routes (app/Domain/Web) — public
+    | Web Frontend Routes (app/Domain/Web)
     |--------------------------------------------------------------------------
     */
     Route::prefix('web')->group(function () {
@@ -23,26 +25,34 @@ Route::prefix('v1')->group(function () {
         });
         Route::get('/article-categories', [ArticleController::class, 'categories']);
         Route::post('/newsletter/subscribe', [NewsletterController::class, 'subscribe'])->middleware('throttle:6,1');
-    });
 
-    /*
-    |--------------------------------------------------------------------------
-    | Auth Routes (legacy template — rebuilt in step 3)
-    |--------------------------------------------------------------------------
-    */
-    Route::prefix('auth')->group(function () {
-        Route::get('/profile', [AuthController::class, 'getProfile'])->middleware('auth:sanctum');
-        Route::post('/update-profile', [AuthController::class, 'updateProfile'])->middleware('auth:sanctum');
-        Route::post('/update-company-profile', [AuthController::class, 'updateCompanyProfile'])->middleware('auth:sanctum');
-        Route::post('/check-phone', [AuthController::class, 'checkPhone']);
-        Route::post('/login', [AuthController::class, 'login']);
-        Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');
-        Route::post('/delete-account', [AuthController::class, 'deleteAccount'])->middleware('auth:sanctum');
-        Route::get('check-delete-account', [AuthController::class, 'checkDeleteAccount'])->middleware('auth:sanctum');
-        Route::post('/update-location', [AuthController::class, 'updateLocation'])->middleware('auth:sanctum');
-        Route::post('/register', [AuthController::class, 'register']);
-        Route::post('/technical-register', [AuthController::class, 'technicalRegister']);
-        Route::post('/company-register', [AuthController::class, 'companyRegister']);
+        // Reader accounts
+        Route::prefix('auth')->group(function () {
+            Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:6,1');
+            Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:web-login');
+            Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])->middleware('throttle:3,1');
+            Route::post('/reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:6,1');
+            Route::post('/email/verify/{id}/{hash}', [AuthController::class, 'verifyEmail'])
+                ->whereNumber('id')
+                ->middleware(['signed:relative', 'throttle:6,1'])
+                ->name('web.auth.verify');
+
+            Route::get('/google/redirect', [GoogleAuthController::class, 'redirect']);
+            Route::get('/google/callback', [GoogleAuthController::class, 'callback']);
+            Route::post('/google/exchange', [GoogleAuthController::class, 'exchange'])->middleware('throttle:10,1');
+
+            Route::middleware('auth:sanctum')->group(function () {
+                Route::get('/me', [AuthController::class, 'me']);
+                Route::post('/logout', [AuthController::class, 'logout']);
+                Route::post('/email/resend', [AuthController::class, 'resendVerification'])->middleware('throttle:2,1');
+            });
+        });
+
+        Route::prefix('account')->middleware('auth:sanctum')->group(function () {
+            Route::post('/profile', [AccountController::class, 'updateProfile']);
+            Route::put('/interests', [AccountController::class, 'updateInterests']);
+            Route::delete('/', [AccountController::class, 'destroy']);
+        });
     });
 
     /*
@@ -57,20 +67,5 @@ Route::prefix('v1')->group(function () {
         Route::get('/social-links', [SharedController::class, 'media']);
         Route::get('/faqs', [FaqController::class, 'index']);
         Route::post('/contact-us', [ContactUsController::class, 'store']);
-    });
-
-    Route::prefix('shared')->group(function () {
-        Route::get('/cities', [SharedController::class, 'cities']);
-    });
-
-    /*
-    |--------------------------------------------------------------------------
-    | Protected Routes (Require Auth)
-    |--------------------------------------------------------------------------
-    */
-    Route::middleware('auth:sanctum')->group(function () {
-        Route::prefix('settings')->group(function () {
-            Route::post('/update-language', [SharedController::class, 'changeLanguage']);
-        });
     });
 });

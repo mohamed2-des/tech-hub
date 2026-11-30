@@ -195,6 +195,16 @@ return [
     |
     */
 
-    'attributes' => [],
+    'attributes' => [
+        'name' => 'name',
+        'email' => 'email',
+        'password' => 'password',
+        'avatar' => 'avatar',
+        'interests' => 'interests',
+        'lang' => 'language',
+        'confirm_email' => 'email',
+        'token' => 'reset token',
+        'code' => 'sign-in code',
+    ],
 
 ];

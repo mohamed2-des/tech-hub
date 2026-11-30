@@ -47,7 +47,8 @@ return [
     |
     */
 
-    'expiration' => null,
+    // Reader tokens last 30 days, then the reader signs in again
+    'expiration' => env('SANCTUM_EXPIRATION', 60 * 24 * 30),
 
     /*
     |--------------------------------------------------------------------------

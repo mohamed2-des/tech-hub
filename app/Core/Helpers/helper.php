@@ -1,7 +1,6 @@
 <?php
 
 use App\Settings\ContentSettings;
-use App\Settings\GeneralSettings;
 use App\Settings\MediaSettings;
 
 if (!function_exists('getModelUrl')) {
@@ -77,7 +76,6 @@ if(!function_exists('settings')){
         return [
             app(ContentSettings::class),
             app(MediaSettings::class),
-            app(GeneralSettings::class),
         ];
     }
 }
@@ -91,9 +89,6 @@ if(!function_exists('setting')){
                     break;
                 case 'media':
                         $settings = app(MediaSettings::class);
-                    break;
-                case 'general':
-                        $settings = app(GeneralSettings::class);
                     break;
                 default:
                     return null;

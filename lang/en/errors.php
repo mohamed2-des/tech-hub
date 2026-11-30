@@ -131,4 +131,12 @@ return [
     'newsletter_email_required' => 'Enter your email address.',
     'newsletter_email_invalid' => 'Enter a valid email, like name@example.com.',
     'newsletter_already_subscribed' => 'This email is already subscribed.',
+
+    // Reader accounts (web)
+    'auth_email_taken' => 'This email is already registered. Sign in, or reset your password.',
+    'auth_email_invalid' => 'Enter a valid email, like name@example.com.',
+    'auth_password_rules' => 'Use at least 8 characters, with a letter and a number.',
+    'auth_password_mismatch' => 'The password confirmation does not match.',
+    'account_interest_invalid' => 'One of the chosen sections is not available.',
+    'account_avatar_invalid' => 'The avatar must be a JPG, PNG or WEBP image up to 2 MB.',
 ];

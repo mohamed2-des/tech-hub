@@ -2,28 +2,22 @@
 
 namespace App\Models\User\Eloquent;
 
-
-use Illuminate\Support\Facades\DB;
+use App\Models\User\User;
 use App\Models\User\UserRepository;
 use App\Repositories\EloquentBaseRepository;
 
 class EloquentUserRepository extends EloquentBaseRepository implements UserRepository
 {
-    // public function __construct(User $model, private ShiftTimeRepository $shiftTimeRepository)
-    // {
-    //     return parent::__construct($model);
-    // }
-
     public function adminCreate($data)
     {
         return $this->model::create($data);
     }
 
-
     public function adminUpdate($model, $data)
     {
         $model->fill($data);
         $model->save();
+
         return $model;
     }
 
@@ -37,12 +31,10 @@ class EloquentUserRepository extends EloquentBaseRepository implements UserRepos
         return $this->all('created_at', request('order_by', 'desc'))->with('media');
     }
 
-
     public function adminShow($id)
     {
         return $this->model::findOrFail($id);
     }
-
 
     public function adminUpdateMany($ids, $data)
     {
@@ -54,19 +46,23 @@ class EloquentUserRepository extends EloquentBaseRepository implements UserRepos
         return $this->model::whereIn('id', $ids)->delete();
     }
 
-    public function createRelatedDataOfTechnical($user, $data)
+    public function findReaderByEmail(string $email): ?User
     {
-        $user->technician()->create([
-            'category_id' => $data->category_id,
-            'experience' => $data->experience,
-            'bio' => $data->bio,
-        ]);
-        if (isset($data->sub_categories) && is_array($data->sub_categories)) {
-            $user->technician->subcategories()->attach($data->sub_categories);
-        }
-        return $user;
+        return $this->model::where('email', mb_strtolower($email))->first();
     }
 
+    public function findReaderById(int $id): ?User
+    {
+        return $this->model::find($id);
+    }
 
+    public function findByGoogleId(string $googleId): ?User
+    {
+        return $this->model::where('google_id', $googleId)->first();
+    }
 
+    public function syncInterests(User $user, array $categoryIds): void
+    {
+        $user->interests()->sync($categoryIds);
+    }
 }
