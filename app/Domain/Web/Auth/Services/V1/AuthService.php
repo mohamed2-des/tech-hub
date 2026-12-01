@@ -13,7 +13,9 @@ use Illuminate\Auth\Events\Registered;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Password;
+use Throwable;
 
 class AuthService
 {
@@ -38,8 +40,13 @@ class AuthService
             return $user;
         });
 
-        // Sends the verification mail (User::sendEmailVerificationNotification)
-        event(new Registered($user));
+        // Sends the verification mail (User::sendEmailVerificationNotification). A mail outage must not
+        // fail the sign-up: the account exists and the reader can resend the link from the banner.
+        try {
+            event(new Registered($user));
+        } catch (Throwable $e) {
+            Log::warning('Verification mail not sent at sign-up', ['user_id' => $user->id, 'error' => $e->getMessage()]);
+        }
 
         return [$user->load('interests'), $this->issueToken($user)];
     }
@@ -92,13 +99,13 @@ class AuthService
             abort(422, getLogicLang('auth_email_already_verified'));
         }
 
-        $user->sendEmailVerificationNotification();
+        $this->sendMail(fn () => $user->sendEmailVerificationNotification(), ['user_id' => $user->id]);
     }
 
     /** Never reveals whether the email exists: the controller always answers the same. */
     public function sendResetLink(string $email): void
     {
-        Password::broker()->sendResetLink(['email' => $email]);
+        $this->sendMail(fn () => Password::broker()->sendResetLink(['email' => $email]), ['purpose' => 'password_reset']);
     }
 
     public function resetPassword(ResetPasswordDTO $data): void
@@ -127,6 +134,20 @@ class AuthService
     {
         if (! $user->is_active) {
             abort(422, getLogicLang('auth_account_suspended'));
+        }
+    }
+
+    /**
+     * Runs a mail send; if the mail server fails, the technical reason is logged and the
+     * reader gets a plain "try again shortly" (SMTP errors are not shown to readers).
+     */
+    private function sendMail(callable $send, array $context): void
+    {
+        try {
+            $send();
+        } catch (Throwable $e) {
+            Log::warning('Reader mail not sent', [...$context, 'error' => $e->getMessage()]);
+            abort(503, getLogicLang('mail_send_failed'));
         }
     }
 

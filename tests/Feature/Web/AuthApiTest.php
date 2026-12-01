@@ -43,6 +43,17 @@ class AuthApiTest extends TestCase
         Notification::assertSentTo(User::firstOrFail(), VerifyReaderEmail::class);
     }
 
+    public function test_register_succeeds_even_when_the_verification_mail_fails(): void
+    {
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Auth\Events\Registered::class, function () {
+            throw new \RuntimeException('SMTP unreachable');
+        });
+
+        $this->postJson('/api/v1/web/auth/register', [
+            'name' => 'Sara', 'email' => 'sara@example.com', 'password' => self::PASSWORD, 'password_confirmation' => self::PASSWORD,
+        ])->assertOk()->assertJsonPath('data.user.email', 'sara@example.com');
+    }
+
     public function test_register_rejects_taken_email_and_weak_password(): void
     {
         User::factory()->create(['email' => 'taken@example.com']);

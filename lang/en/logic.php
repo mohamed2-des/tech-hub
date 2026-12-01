@@ -105,4 +105,5 @@ return [
     'mail_ignore_line' => 'If you did not ask for this, ignore this email.',
     'mail_salutation' => "Thanks,
 The Tech Hub team",
+    'mail_send_failed' => 'We couldn’t send the email right now. Try again in a minute.',
 ];
