@@ -4,7 +4,9 @@ namespace App\Models\User;
 
 use App\Core\Traits\Filterable;
 use App\Enums\Shared\LangEnum;
+use App\Models\Article\Article;
 use App\Models\ArticleCategory\ArticleCategory;
+use App\Models\Comment\Comment;
 use App\Notifications\Reader\ResetReaderPassword;
 use App\Notifications\Reader\VerifyReaderEmail;
 use Database\Factories\UserFactory;
@@ -12,6 +14,7 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -60,6 +63,16 @@ class User extends Authenticatable implements HasLocalePreference, HasMedia, Mus
         ];
     }
 
+    /** Suspending a reader (is_active → false) signs them out everywhere, whichever screen did it. */
+    protected static function booted(): void
+    {
+        static::updated(function (self $user): void {
+            if ($user->wasChanged('is_active') && ! $user->is_active) {
+                $user->tokens()->delete();
+            }
+        });
+    }
+
     public function registerMediaCollections(): void
     {
         $this->addMediaCollection('avatar')
@@ -72,6 +85,22 @@ class User extends Authenticatable implements HasLocalePreference, HasMedia, Mus
     public function interests(): BelongsToMany
     {
         return $this->belongsToMany(ArticleCategory::class, 'user_interests')->withTimestamps();
+    }
+
+    public function likedArticles(): BelongsToMany
+    {
+        return $this->belongsToMany(Article::class, 'article_likes')->withTimestamps();
+    }
+
+    /** "My Library": the reader's saved articles. */
+    public function bookmarkedArticles(): BelongsToMany
+    {
+        return $this->belongsToMany(Article::class, 'bookmarks')->withTimestamps();
+    }
+
+    public function comments(): HasMany
+    {
+        return $this->hasMany(Comment::class);
     }
 
     public function getAvatarUrlAttribute(): ?string

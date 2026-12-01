@@ -59,6 +59,7 @@ class EloquentArticleRepository extends EloquentBaseRepository implements Articl
         return $this->model::query()
             ->published()
             ->with(['category', 'media'])
+            ->withEngagementCounts()
             ->when($categorySlug, fn ($q) => $q->whereHas('category', fn ($c) => $c->where('slug', $categorySlug)))
             ->when($categoryIds !== null, fn ($q) => $q->whereIn('article_category_id', $categoryIds))
             ->when($lang, fn ($q) => $q->where('lang', $lang))
@@ -79,6 +80,7 @@ class EloquentArticleRepository extends EloquentBaseRepository implements Articl
             ->published()
             ->where('is_featured', true)
             ->with(['category', 'media'])
+            ->withEngagementCounts()
             ->orderByDesc('published_at')
             ->limit($limit)
             ->get();
@@ -89,6 +91,7 @@ class EloquentArticleRepository extends EloquentBaseRepository implements Articl
         return $this->model::query()
             ->published()
             ->with(['category', 'media'])
+            ->withEngagementCounts()
             ->where('slug', $slug)
             ->firstOrFail();
     }
@@ -102,5 +105,41 @@ class EloquentArticleRepository extends EloquentBaseRepository implements Articl
     public function slugExists(string $slug): bool
     {
         return $this->model::withTrashed()->where('slug', $slug)->exists();
+    }
+
+    /* ----------------------------- Reader engagement ----------------------------- */
+
+    public function setLiked($user, $article, bool $liked): void
+    {
+        $liked ? $article->likers()->syncWithoutDetaching([$user->id]) : $article->likers()->detach($user->id);
+    }
+
+    public function setBookmarked($user, $article, bool $bookmarked): void
+    {
+        $bookmarked ? $article->savers()->syncWithoutDetaching([$user->id]) : $article->savers()->detach($user->id);
+    }
+
+    public function viewerFlags($user, $article): array
+    {
+        return [
+            'liked' => $article->likers()->whereKey($user->id)->exists(),
+            'bookmarked' => $article->savers()->whereKey($user->id)->exists(),
+        ];
+    }
+
+    public function likesCount($article): int
+    {
+        return $article->likers()->count();
+    }
+
+    public function webLibrary($user, int $perPage)
+    {
+        // Newest saved first; hidden or deleted articles drop out of the list
+        return $user->bookmarkedArticles()
+            ->published()
+            ->with(['category', 'media'])
+            ->withEngagementCounts()
+            ->orderByPivot('created_at', 'desc')
+            ->paginate($perPage);
     }
 }

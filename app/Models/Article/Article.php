@@ -5,9 +5,13 @@ namespace App\Models\Article;
 use App\Models\Article\Traits\CalculatesReadingTime;
 use App\Models\ArticleCategory\ArticleCategory;
 use App\Models\BaseModel;
+use App\Models\Comment\Comment;
 use App\Models\RssFeed\RssFeed;
+use App\Models\User\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Article extends BaseModel
@@ -62,6 +66,29 @@ class Article extends BaseModel
     public function feed(): BelongsTo
     {
         return $this->belongsTo(RssFeed::class, 'rss_feed_id');
+    }
+
+    /** Readers who liked the article. */
+    public function likers(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'article_likes')->withTimestamps();
+    }
+
+    /** Readers who saved the article to their library. */
+    public function savers(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'bookmarks')->withTimestamps();
+    }
+
+    public function comments(): HasMany
+    {
+        return $this->hasMany(Comment::class);
+    }
+
+    /** Like and comment counts shown on story rows and the article page (deleted comments excluded). */
+    public function scopeWithEngagementCounts(Builder $query): Builder
+    {
+        return $query->withCount(['likers as likes_count', 'comments']);
     }
 
     /** Published = active and its publish time has come. */

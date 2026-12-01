@@ -4,6 +4,8 @@ namespace Tests\Feature\Dashboard;
 
 use App\Domain\Dashboard\ArticleCategories\Pages\ListArticleCategories;
 use App\Domain\Dashboard\Articles\Pages\ListArticles;
+use App\Domain\Dashboard\CommentReports\Pages\ListCommentReports;
+use App\Domain\Dashboard\Comments\Pages\ListComments;
 use App\Domain\Dashboard\ContactUs\Pages\ListContactUs;
 use App\Domain\Dashboard\FAQs\Pages\ListFaqs;
 use App\Domain\Dashboard\NewsletterSubscribers\Pages\ListNewsletterSubscribers;
@@ -44,6 +46,8 @@ class DashboardPagesTest extends TestCase
             'rss feeds' => [ListRssFeeds::class],
             'newsletter' => [ListNewsletterSubscribers::class],
             'contact us' => [ListContactUs::class],
+            'comments' => [ListComments::class],
+            'comment reports' => [ListCommentReports::class],
             'faqs' => [ListFaqs::class],
             'users' => [ListUsers::class],
             'settings content' => [ManageContent::class],

@@ -7,6 +7,8 @@ use App\Domain\Web\Account\Http\Controllers\V1\AccountController;
 use App\Domain\Web\Articles\Http\Controllers\V1\ArticleController;
 use App\Domain\Web\Auth\Http\Controllers\V1\AuthController;
 use App\Domain\Web\Auth\Http\Controllers\V1\GoogleAuthController;
+use App\Domain\Web\Comments\Http\Controllers\V1\CommentController;
+use App\Domain\Web\Engagement\Http\Controllers\V1\EngagementController;
 use App\Domain\Web\Newsletter\Http\Controllers\V1\NewsletterController;
 use Illuminate\Support\Facades\Route;
 
@@ -26,6 +28,25 @@ Route::prefix('v1')->group(function () {
             Route::get('/{slug}', [ArticleController::class, 'show']);
         });
         Route::get('/article-categories', [ArticleController::class, 'categories']);
+
+        // Likes and bookmarks need a confirmed email and an active account
+        Route::prefix('articles/{slug}')->middleware(['auth:sanctum', 'active', 'verified', 'throttle:60,1'])->group(function () {
+            Route::post('/like', [EngagementController::class, 'like']);
+            Route::delete('/like', [EngagementController::class, 'unlike']);
+            Route::post('/bookmark', [EngagementController::class, 'bookmark']);
+            Route::delete('/bookmark', [EngagementController::class, 'unbookmark']);
+        });
+        // Comments: reading is public; writing and reporting need a confirmed email and an active account
+        Route::get('/articles/{slug}/comments', [CommentController::class, 'index']);
+        Route::middleware(['auth:sanctum', 'active', 'verified'])->group(function () {
+            Route::post('/articles/{slug}/comments', [CommentController::class, 'store'])->middleware('throttle:10,1');
+            Route::patch('/comments/{id}', [CommentController::class, 'update'])->whereNumber('id')->middleware('throttle:20,1');
+            Route::delete('/comments/{id}', [CommentController::class, 'destroy'])->whereNumber('id')->middleware('throttle:20,1');
+            Route::post('/comments/{id}/report', [CommentController::class, 'report'])->whereNumber('id')->middleware('throttle:10,1');
+        });
+
+        // Reading your own saved list does not need a confirmed email
+        Route::get('/library', [EngagementController::class, 'library'])->middleware(['auth:sanctum', 'active']);
         Route::post('/newsletter/subscribe', [NewsletterController::class, 'subscribe'])->middleware('throttle:6,1');
 
         // Reader accounts

@@ -26,6 +26,9 @@ class ArticleResource extends JsonResource
             'is_featured' => (bool) $this->is_featured,
             'lang' => (int) $this->lang,
             'published_at' => ($this->published_at ?? $this->created_at)?->toIso8601String(),
+            // Loaded by the withEngagementCounts() scope on every web query
+            'likes_count' => (int) ($this->likes_count ?? 0),
+            'comments_count' => (int) ($this->comments_count ?? 0),
         ];
     }
 }

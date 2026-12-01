@@ -139,4 +139,8 @@ return [
     'auth_password_mismatch' => 'The password confirmation does not match.',
     'account_interest_invalid' => 'One of the chosen sections is not available.',
     'account_avatar_invalid' => 'The avatar must be a JPG, PNG or WEBP image up to 2 MB.',
+    // Comments (web)
+    'comment_body_required' => 'Write your comment first.',
+    'comment_body_length' => 'A comment is 2 to 2000 characters long.',
+    'report_reason_required' => 'Choose a reason for the report.',
 ];

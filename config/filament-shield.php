@@ -169,6 +169,10 @@ return [
                 'delete',
             ],
             // Articles use soft deletes: admins can restore or permanently delete them
+            // Removed comments can be restored from the Trashed filter
+            \App\Domain\Dashboard\Comments\CommentResource::class => [
+                'restore',
+            ],
             \App\Domain\Dashboard\Articles\ArticleResource::class => [
                 'restore',
                 'restoreAny',

@@ -31,6 +31,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // Interactions need a confirmed email (JSON 403 instead of Laravel's redirect)
         $middleware->alias([
             'verified' => \App\Http\Middleware\EnsureReaderEmailIsVerified::class,
+            // Suspended readers cannot interact, even with a token issued before the suspension
+            'active' => \App\Http\Middleware\EnsureReaderIsActive::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

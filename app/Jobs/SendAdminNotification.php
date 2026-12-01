@@ -6,7 +6,6 @@ use App\Models\Admin\Admin;
 use App\Notifications\AdminDatabaseNotification;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
-use Illuminate\Support\Str;
 
 class SendAdminNotification implements ShouldQueue
 {
@@ -32,8 +31,9 @@ class SendAdminNotification implements ShouldQueue
         // Get all active admins
         $admins = Admin::active()->get();
 
-        // Determine required permission if model is provided
-        $permission = $this->model ? 'view_any_'.Str::snake(class_basename($this->model)) : null;
+        // Only admins allowed to list the model are notified. Shield names permissions
+        // "ViewAny:Model" in this project (config/filament-shield.php: pascal case, ":" separator)
+        $permission = $this->model ? 'ViewAny:'.class_basename($this->model) : null;
 
         // Send notification to each admin if they have permission
         foreach ($admins as $admin) {

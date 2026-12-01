@@ -10,6 +10,7 @@ use App\Domain\Web\Articles\Http\Resources\V1\ArticleDetailsResource;
 use App\Domain\Web\Articles\Http\Resources\V1\ArticleResource;
 use App\Domain\Web\Articles\Services\V1\ArticleService;
 use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
 
 class ArticleController extends Controller
 {
@@ -48,12 +49,12 @@ class ArticleController extends Controller
         );
     }
 
-    public function show(string $slug)
+    /** Public; a Bearer token, when sent, adds the reader's like/bookmark state. */
+    public function show(Request $request, string $slug)
     {
-        return responseSuccess(
-            new ArticleDetailsResource($this->articleService->show($slug)),
-            getLogicLang('retrieve_success')
-        );
+        [$article, $viewer] = $this->articleService->show($slug, $request->user('sanctum'));
+
+        return responseSuccess(new ArticleDetailsResource($article, $viewer), getLogicLang('retrieve_success'));
     }
 
     public function categories()

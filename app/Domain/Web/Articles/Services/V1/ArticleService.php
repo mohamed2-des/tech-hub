@@ -37,9 +37,16 @@ class ArticleService
         return $this->articleRepository->webFeatured(self::FEATURED_LIMIT);
     }
 
-    public function show(string $slug)
+    /**
+     * One published article, plus the signed-in reader's like/bookmark state (null for guests).
+     *
+     * @return array{0: \App\Models\Article\Article, 1: array{liked: bool, bookmarked: bool}|null}
+     */
+    public function show(string $slug, ?User $viewer = null): array
     {
-        return $this->articleRepository->webFindBySlug($slug);
+        $article = $this->articleRepository->webFindBySlug($slug);
+
+        return [$article, $viewer ? $this->articleRepository->viewerFlags($viewer, $article) : null];
     }
 
     public function categories()

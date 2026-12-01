@@ -16,4 +16,8 @@ return [
     'auth_password_mismatch' => 'تأكيد كلمة المرور غير مطابق.',
     'account_interest_invalid' => 'أحد الأقسام المختارة غير متاح.',
     'account_avatar_invalid' => 'الصورة الشخصية يجب أن تكون JPG أو PNG أو WEBP، وحجمها حتى 2 ميجابايت.',
+    // Comments (web)
+    'comment_body_required' => 'اكتب تعليقك أولًا.',
+    'comment_body_length' => 'التعليق من حرفين إلى 2000 حرف.',
+    'report_reason_required' => 'اختر سبب الإبلاغ.',
 ];

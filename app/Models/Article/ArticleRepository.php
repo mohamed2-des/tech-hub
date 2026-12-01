@@ -20,4 +20,13 @@ interface ArticleRepository extends BaseRepository
     public function webFindBySlug(string $slug);
     public function existsBySourceUrl(string $url): bool;
     public function slugExists(string $slug): bool;
+
+    // Reader engagement (likes, bookmarks)
+    public function setLiked($user, $article, bool $liked): void;
+    public function setBookmarked($user, $article, bool $bookmarked): void;
+    /** @return array{liked: bool, bookmarked: bool} */
+    public function viewerFlags($user, $article): array;
+    public function likesCount($article): int;
+    /** The reader's saved articles, newest saved first. */
+    public function webLibrary($user, int $perPage);
 }

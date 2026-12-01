@@ -6,7 +6,9 @@ use App\Models\ArticleCategory\ArticleCategory;
 use App\Models\User\User;
 use App\Notifications\Reader\ResetReaderPassword;
 use App\Notifications\Reader\VerifyReaderEmail;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Route;
@@ -45,7 +47,7 @@ class AuthApiTest extends TestCase
 
     public function test_register_succeeds_even_when_the_verification_mail_fails(): void
     {
-        \Illuminate\Support\Facades\Event::listen(\Illuminate\Auth\Events\Registered::class, function () {
+        Event::listen(Registered::class, function () {
             throw new \RuntimeException('SMTP unreachable');
         });
 

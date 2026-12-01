@@ -17,7 +17,7 @@ class UsersTable
     public static function configure(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn (Builder $query) => $query->with('media')->withCount('interests'))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with('media')->withCount(['interests', 'comments']))
             ->columns([
                 ImageColumn::make('avatar_url')
                     ->label(__('dashboard.reader.avatar'))
@@ -46,6 +46,11 @@ class UsersTable
                     ->label(__('dashboard.reader.interests'))
                     ->numeric()
                     ->sortable(),
+                TextColumn::make('comments_count')
+                    ->label(__('dashboard.reader.comments_count'))
+                    ->numeric()
+                    ->sortable(),
+                // Turning this off suspends the reader and signs them out everywhere (User::booted)
                 ToggleColumn::make('is_active')
                     ->label(__('dashboard.reader.is_active')),
                 TextColumn::make('created_at')
