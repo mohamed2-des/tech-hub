@@ -5,6 +5,7 @@ namespace App\Domain\Web\Articles\Services\V1;
 use App\Domain\Web\Articles\DTOs\ArticleFilterDTO;
 use App\Models\Article\ArticleRepository;
 use App\Models\ArticleCategory\ArticleCategoryRepository;
+use App\Models\User\User;
 
 class ArticleService
 {
@@ -18,6 +19,17 @@ class ArticleService
     public function list(ArticleFilterDTO $filter)
     {
         return $this->articleRepository->webPaginate($filter->category, $filter->search, $filter->lang, $filter->per_page);
+    }
+
+    /**
+     * The reader's "For you" feed: published articles from the categories they follow,
+     * newest first. A reader who follows nothing gets an empty page.
+     */
+    public function forYou(User $user, ArticleFilterDTO $filter)
+    {
+        $categoryIds = $user->interests()->pluck('article_categories.id')->all();
+
+        return $this->articleRepository->webPaginate(null, null, $filter->lang, $filter->per_page, $categoryIds);
     }
 
     public function featured()

@@ -21,6 +21,8 @@ Route::prefix('v1')->group(function () {
         Route::prefix('articles')->group(function () {
             Route::get('/', [ArticleController::class, 'index']);
             Route::get('/featured', [ArticleController::class, 'featured']);
+            // Must stay above /{slug}, which would otherwise read "for-you" as an article slug
+            Route::get('/for-you', [ArticleController::class, 'forYou'])->middleware('auth:sanctum');
             Route::get('/{slug}', [ArticleController::class, 'show']);
         });
         Route::get('/article-categories', [ArticleController::class, 'categories']);

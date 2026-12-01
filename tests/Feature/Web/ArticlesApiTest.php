@@ -6,6 +6,7 @@ use App\Enums\Article\ArticleSourceEnum;
 use App\Enums\Shared\LangEnum;
 use App\Models\Article\Article;
 use App\Models\ArticleCategory\ArticleCategory;
+use App\Models\User\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -112,6 +113,47 @@ class ArticlesApiTest extends TestCase
         $this->article('secret', ['is_active' => false]);
 
         $this->getJson('/api/v1/web/articles/secret')->assertNotFound();
+    }
+
+    public function test_for_you_returns_only_the_readers_followed_categories(): void
+    {
+        $reader = User::factory()->create();
+        $reader->interests()->sync([$this->tutorials->id]);
+        $this->article('news-item');
+        $this->article('tutorial', ['article_category_id' => $this->tutorials->id]);
+        $this->article('hidden-tutorial', ['article_category_id' => $this->tutorials->id, 'is_active' => false]);
+        $this->article('trashed-tutorial', ['article_category_id' => $this->tutorials->id])->delete();
+
+        $this->actingAs($reader)->getJson('/api/v1/web/articles/for-you')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.slug', 'tutorial')
+            ->assertJsonPath('pagination.total', 1);
+    }
+
+    public function test_for_you_applies_the_language_filter(): void
+    {
+        $reader = User::factory()->create();
+        $reader->interests()->sync([$this->news->id]);
+        $this->article('arabic', ['lang' => LangEnum::ARABIC->value, 'title' => ['ar' => 'عنوان']]);
+        $this->article('english');
+
+        $this->actingAs($reader)->getJson('/api/v1/web/articles/for-you?lang='.LangEnum::ARABIC->value)
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.slug', 'arabic');
+    }
+
+    public function test_for_you_is_empty_without_interests_and_needs_sign_in(): void
+    {
+        $this->article('anything');
+
+        $this->actingAs(User::factory()->create())->getJson('/api/v1/web/articles/for-you')
+            ->assertOk()
+            ->assertJsonCount(0, 'data');
+
+        $this->app['auth']->forgetGuards();
+        $this->getJson('/api/v1/web/articles/for-you')->assertStatus(401);
     }
 
     private function article(string $slug, array $overrides = []): Article

@@ -51,7 +51,7 @@ class EloquentArticleRepository extends EloquentBaseRepository implements Articl
         return $this->model::whereIn('id', $ids)->delete();
     }
 
-    public function webPaginate(?string $categorySlug, ?string $search, ?int $lang, int $perPage)
+    public function webPaginate(?string $categorySlug, ?string $search, ?int $lang, int $perPage, ?array $categoryIds = null)
     {
         // Case-insensitive, with % and _ typed by the reader treated as literal characters
         $like = $search !== null && $search !== '' ? '%'.addcslashes(mb_strtolower($search), '%_\\').'%' : null;
@@ -60,6 +60,7 @@ class EloquentArticleRepository extends EloquentBaseRepository implements Articl
             ->published()
             ->with(['category', 'media'])
             ->when($categorySlug, fn ($q) => $q->whereHas('category', fn ($c) => $c->where('slug', $categorySlug)))
+            ->when($categoryIds !== null, fn ($q) => $q->whereIn('article_category_id', $categoryIds))
             ->when($lang, fn ($q) => $q->where('lang', $lang))
             ->when($like, fn ($q) => $q->where(function ($s) use ($like) {
                 // JSON values compare with a binary collation in MySQL, so lower-case both sides
