@@ -87,8 +87,8 @@ class Admin extends Authenticatable implements CanResetPasswordContract, Filamen
             ->useDisk('public')
             ->singleFile()
             ->acceptsMimeTypes(['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'])
-            ->useFallbackUrl('/default/product-placeholder.png')
-            ->useFallbackPath(public_path('/default/product-placeholder.png'));
+            ->useFallbackUrl('/default/profile.jpg')
+            ->useFallbackPath(public_path('/default/profile.jpg'));
     }
 
     /**

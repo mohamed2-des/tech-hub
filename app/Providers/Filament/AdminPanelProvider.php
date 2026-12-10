@@ -5,7 +5,8 @@ namespace App\Providers\Filament;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Pages\Dashboard;
-use Filament\Support\Colors\Color;
+use Filament\Support\Assets\Css;
+use Filament\FontProviders\LocalFontProvider;
 use Filament\Widgets\AccountWidget;
 use Filament\Widgets\FilamentInfoWidget;
 use Filament\Http\Middleware\Authenticate;
@@ -33,8 +34,17 @@ class AdminPanelProvider extends PanelProvider
             ->globalSearch(false)
             ->login()
             ->authGuard('admin')
-            ->colors([
-                'primary' => Color::Sky,
+            ->brandName('Tech Hub')
+            ->favicon(asset('favicon.svg'))
+            ->colors(AdminTheme::colors())
+            // The faces are declared in the theme file, so no font is fetched from a CDN. The regular
+            // weight is preloaded because the chart canvas draws its labels once, on load
+            ->font('Alexandria', provider: LocalFontProvider::class, preload: [
+                asset('fonts/alexandria/alexandria-arabic-400-normal.woff2'),
+                asset('fonts/alexandria/alexandria-latin-400-normal.woff2'),
+            ])
+            ->assets([
+                Css::make('admin-theme', resource_path('css/filament/admin-theme.css')),
             ])
             ->resources([
             ])

@@ -4,12 +4,18 @@ namespace App\Domain\Dashboard\Widgets;
 
 use App\Domain\Dashboard\Stats\Services\DashboardStatsService;
 use Carbon\Carbon;
+use Filament\Support\RawJs;
 use Filament\Widgets\ChartWidget;
 
 /** New articles and new readers per day over the last 30 days. */
 class ActivityChartWidget extends ChartWidget
 {
     private const DAYS = 30;
+
+    /** One pair for both modes: each is at least 3:1 on the light card and on the dark one */
+    private const ARTICLES_COLOR = '#cc6128';
+
+    private const READERS_COLOR = '#0c918b';
 
     protected static ?int $sort = 2;
 
@@ -36,15 +42,15 @@ class ActivityChartWidget extends ChartWidget
                 [
                     'label' => __('dashboard.stats.chart_articles'),
                     'data' => $trend['articles'],
-                    'borderColor' => '#1a8917',
-                    'backgroundColor' => 'rgba(26, 137, 23, 0.08)',
+                    'borderColor' => self::ARTICLES_COLOR,
+                    'backgroundColor' => 'rgba(204, 97, 40, 0.1)',
                     'fill' => true,
                     'tension' => 0.3,
                 ],
                 [
                     'label' => __('dashboard.stats.chart_readers'),
                     'data' => $trend['readers'],
-                    'borderColor' => '#191919',
+                    'borderColor' => self::READERS_COLOR,
                     'backgroundColor' => 'transparent',
                     'tension' => 0.3,
                 ],
@@ -56,11 +62,27 @@ class ActivityChartWidget extends ChartWidget
         ];
     }
 
-    protected function getOptions(): array
+    /**
+     * Chart.js gives axis and legend text its own grey Helvetica whatever the page uses, so each
+     * one is pointed at the panel's font and at the text colour Filament sets for the current mode.
+     */
+    protected function getOptions(): RawJs
     {
-        return [
-            'scales' => ['y' => ['beginAtZero' => true, 'ticks' => ['precision' => 0]]],
-            'plugins' => ['legend' => ['position' => 'bottom']],
-        ];
+        return RawJs::make(<<<'JS'
+            (() => {
+                const color = ({ chart }) => chart.options.color
+                const font = ({ chart }) => ({ family: chart.options.font.family, size: 12 })
+
+                return {
+                    scales: {
+                        x: { ticks: { color, font, maxRotation: 0, autoSkipPadding: 16 } },
+                        y: { beginAtZero: true, ticks: { color, font, precision: 0 } },
+                    },
+                    plugins: {
+                        legend: { position: 'bottom', labels: { font, usePointStyle: true, pointStyle: 'line' } },
+                    },
+                }
+            })()
+            JS);
     }
 }

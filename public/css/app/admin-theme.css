@@ -1,0 +1,189 @@
+/*
+ * Admin panel theme: the website's look (cream paper, brown ink, burnt orange) in light and dark.
+ *
+ * The colour scales come from App\Providers\Filament\AdminTheme. This file only adds what they
+ * cannot express. Filament's own CSS sits in cascade layers, so these unlayered rules win.
+ *
+ * Not built by Vite. After editing, publish it: php artisan filament:assets
+ */
+
+/* Alexandria, the website's interface typeface (self-hosted, OFL) */
+
+@font-face {
+    font-family: "Alexandria";
+    font-weight: 400;
+    font-display: swap;
+    src: url("../../fonts/alexandria/alexandria-arabic-400-normal.woff2") format("woff2");
+    unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+
+@font-face {
+    font-family: "Alexandria";
+    font-weight: 500;
+    font-display: swap;
+    src: url("../../fonts/alexandria/alexandria-arabic-500-normal.woff2") format("woff2");
+    unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+
+@font-face {
+    font-family: "Alexandria";
+    font-weight: 600;
+    font-display: swap;
+    src: url("../../fonts/alexandria/alexandria-arabic-600-normal.woff2") format("woff2");
+    unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+
+@font-face {
+    font-family: "Alexandria";
+    font-weight: 700;
+    font-display: swap;
+    src: url("../../fonts/alexandria/alexandria-arabic-700-normal.woff2") format("woff2");
+    unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+
+@font-face {
+    font-family: "Alexandria";
+    font-weight: 400;
+    font-display: swap;
+    src: url("../../fonts/alexandria/alexandria-latin-400-normal.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "Alexandria";
+    font-weight: 500;
+    font-display: swap;
+    src: url("../../fonts/alexandria/alexandria-latin-500-normal.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "Alexandria";
+    font-weight: 600;
+    font-display: swap;
+    src: url("../../fonts/alexandria/alexandria-latin-600-normal.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "Alexandria";
+    font-weight: 700;
+    font-display: swap;
+    src: url("../../fonts/alexandria/alexandria-latin-700-normal.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ---------- Tokens ---------- */
+
+:root {
+    /* Cards, inputs and menus in the light mode; text in the dark mode */
+    --color-white: #fdf9f0;
+
+    --radius-md: 0.5rem;
+    --radius-lg: 0.625rem;
+    --radius-xl: 0.875rem;
+
+    --th-rule: var(--gray-200);
+    --th-field-rule: var(--gray-300);
+    --th-hover: var(--gray-50);
+}
+
+/* The last step of the gray scale is the dark ground; as text on cream it is the site's ink */
+:root:not(.dark) {
+    --gray-950: #35211a;
+    --gray-700: #4e372b;
+}
+
+/* `:root.dark`, not `.dark`: Filament prints its own :root scales after this file */
+:root.dark {
+    /* Secondary text needs lighter steps on brown than on cream */
+    --gray-200: #eadfcb;
+    --gray-300: #dccdb5;
+    --gray-400: #cdbba2;
+    --gray-500: #a6907a;
+
+    --th-rule: #422c1f;
+    --th-field-rule: #5f4636;
+    --th-hover: #342016;
+
+    color-scheme: dark;
+}
+
+/* ---------- Surfaces: a hairline rule instead of a resting shadow ---------- */
+
+.fi-section:not(.fi-section-not-contained):not(.fi-aside),
+.fi-section:not(.fi-section-not-contained).fi-aside > .fi-section-content-ctn,
+.fi-ta-ctn,
+.fi-wi-stats-overview-stat,
+.fi-simple-main {
+    --tw-shadow: 0 0 #0000;
+    --tw-ring-color: var(--th-rule);
+}
+
+.fi-topbar,
+.fi-body-has-topbar .fi-sidebar-header,
+.fi-sidebar.fi-sidebar-open {
+    --tw-shadow: 0 0 #0000;
+    --tw-ring-color: var(--th-rule);
+}
+
+.fi-dropdown-panel,
+.fi-modal > .fi-modal-window-ctn > .fi-modal-window {
+    --tw-shadow: 0 12px 28px -12px rgb(53 33 26 / 0.35);
+    --tw-ring-color: var(--th-rule);
+}
+
+.fi-modal-close-overlay {
+    background-color: rgb(31 18 12 / 0.55);
+}
+
+/* ---------- Fields ---------- */
+
+.fi-input-wrp:not(.fi-invalid):not(:focus-within) {
+    --tw-ring-color: var(--th-field-rule);
+}
+
+.fi-input::placeholder,
+.fi-body textarea::placeholder {
+    color: var(--gray-500);
+    opacity: 1;
+}
+
+/* Articles are written in Arabic: a monospace face breaks the joined letters apart */
+.fi-fo-markdown-editor .EasyMDEContainer .CodeMirror {
+    font-family: var(--font-family), sans-serif;
+}
+
+/* Alexandria has no tabular figures here: asking for them swaps the digits to a fallback face */
+.fi-wi-stats-overview-stat .fi-wi-stats-overview-stat-value {
+    font-variant-numeric: normal;
+}
+
+/* ---------- Tables ---------- */
+
+.dark .fi-ta-table > thead > tr {
+    background-color: var(--th-hover);
+}
+
+.fi-ta-row.fi-clickable:hover {
+    background-color: var(--th-hover);
+}
+
+/* ---------- Browser surfaces ---------- */
+
+::selection {
+    background-color: var(--primary-200);
+    color: #35211a;
+}
+
+.fi-body {
+    accent-color: var(--primary-600);
+    caret-color: var(--primary-600);
+    scrollbar-color: var(--th-field-rule) transparent;
+}
+
+.dark .fi-body,
+.dark.fi-body {
+    accent-color: var(--primary-400);
+    caret-color: var(--primary-400);
+}

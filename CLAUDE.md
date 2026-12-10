@@ -326,6 +326,12 @@ Non-trivial accessor logic goes in a trait: model-specific ones in `app/Models/{
   - `Widgets/StatsOverviewWidget`, `ActivityChartWidget` and `RssFeedsHealthWidget`;
   - every number comes from `Stats/Services/DashboardStatsService`;
   - an "active reader" is one whose Sanctum token was used in the last 7 days.
+- **Theme** (light and dark, same palette as the website, see `DESIGN.md` in `front-tech_hub`):
+  - colour scales in `app/Providers/Filament/AdminTheme.php`; use the Filament colour names (`primary`, `success`…)
+    in resources, never hex values;
+  - the rest in `resources/css/filament/admin-theme.css`. There is no Vite build: after editing it run
+    `php artisan filament:assets` and commit `public/css/app/admin-theme.css` too;
+  - the Alexandria font is self-hosted in `public/fonts/alexandria`.
 - **Comment moderation** (remove the comment, dismiss reports, suspend the author) goes through
   `Moderation/CommentModerationService`, never inline in a table action.
 
