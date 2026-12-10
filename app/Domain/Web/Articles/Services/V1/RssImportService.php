@@ -29,11 +29,14 @@ class RssImportService
 
     private const MEDIA_NS = 'http://search.yahoo.com/mrss/';
 
+    private const CONTENT_NS = 'http://purl.org/rss/1.0/modules/content/';
+
     private const ERROR_LENGTH = 1000;
 
     public function __construct(
         private ArticleRepository $articleRepository,
         private RssFeedRepository $feedRepository,
+        private PageImageService $pageImages,
     ) {}
 
     /**
@@ -65,6 +68,28 @@ class RssImportService
         return $created;
     }
 
+    /**
+     * Gives imported articles without a cover the Open Graph image of their source page.
+     * The feed HTML is not stored, so only the page lookup applies here.
+     *
+     * @return array{checked: int, found: int}
+     */
+    public function backfillCovers(int $limit): array
+    {
+        $articles = $this->articleRepository->rssWithoutCover($limit);
+        $found = 0;
+
+        foreach ($articles as $article) {
+            $cover = $this->pageImages->find($article->source_url);
+            if ($cover) {
+                $this->articleRepository->adminUpdate($article, ['image_url' => $cover]);
+                $found++;
+            }
+        }
+
+        return ['checked' => $articles->count(), 'found' => $found];
+    }
+
     private function importItems(RssFeed $feed): int
     {
         $xml = $this->fetch($feed->url);
@@ -89,7 +114,7 @@ class RssImportService
                     'source' => ArticleSourceEnum::RSS->value,
                     'source_name' => $feed->name,
                     'source_url' => $item['link'],
-                    'image_url' => $item['image'],
+                    'image_url' => $this->cover($item),
                     'lang' => (int) $feed->lang,
                     'is_featured' => false,
                     'is_active' => true,
@@ -124,18 +149,33 @@ class RssImportService
         return $xml;
     }
 
-    /** @return array<int, array{title: string, link: string, excerpt: string, image: ?string, published_at: Carbon}> */
+    /**
+     * The best cover for a new item, in order: the image the feed declares (enclosure / media:*),
+     * the page's Open Graph image (the publisher's chosen cover), then the first picture in the item's HTML.
+     *
+     * @param  array{link: string, image: ?string, html: string}  $item
+     */
+    public function cover(array $item): ?string
+    {
+        return $item['image']
+            ?? $this->pageImages->find($item['link'])
+            ?? $this->firstImage($item['html'], $item['link']);
+    }
+
+    /** @return array<int, array{title: string, link: string, excerpt: string, image: ?string, html: string, published_at: Carbon}> */
     private function items(SimpleXMLElement $xml): array
     {
         $items = [];
 
         // RSS 2.0
         foreach ($xml->channel->item ?? [] as $item) {
+            $html = (string) $item->description.' '.(string) $item->children(self::CONTENT_NS)->encoded;
             $items[] = [
                 'title' => $this->clean((string) $item->title),
                 'link' => trim((string) $item->link),
                 'excerpt' => $this->excerpt((string) $item->description),
                 'image' => $this->image($item),
+                'html' => $html,
                 'published_at' => $this->date((string) $item->pubDate),
             ];
         }
@@ -155,6 +195,7 @@ class RssImportService
                 'link' => trim($link),
                 'excerpt' => $this->excerpt((string) ($entry->summary ?: $entry->content)),
                 'image' => $this->image($entry),
+                'html' => (string) $entry->content.' '.(string) $entry->summary,
                 'published_at' => $this->date((string) ($entry->published ?: $entry->updated)),
             ];
         }
@@ -171,9 +212,35 @@ class RssImportService
         }
 
         $media = $item->children(self::MEDIA_NS);
-        foreach ([$media->content ?? null, $media->thumbnail ?? null] as $node) {
-            if ($node && (string) $node->attributes()['url'] !== '') {
-                return (string) $node->attributes()['url'];
+        $group = $media->group ?? null;
+        foreach ([$media->content ?? null, $media->thumbnail ?? null, $group?->content, $group?->thumbnail] as $nodes) {
+            foreach ($nodes ?? [] as $node) {
+                $url = (string) $node->attributes()['url'];
+                $medium = (string) $node->attributes()['medium'];
+                $type = (string) $node->attributes()['type'];
+                $isImage = $medium === 'image' || str_starts_with($type, 'image/') || ($medium === '' && $type === '');
+                if ($url !== '' && $isImage) {
+                    return $url;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /** First real picture in the item's HTML (tracking pixels and data URIs skipped). */
+    private function firstImage(string $html, string $pageUrl): ?string
+    {
+        if (! preg_match_all('/<img\s[^>]*>/i', $html, $tags)) {
+            return null;
+        }
+        foreach ($tags[0] as $tag) {
+            if (preg_match('/\b(?:width|height)\s*=\s*["\']?1(?![0-9])/i', $tag)) {
+                continue;
+            }
+            if (preg_match('/\ssrc\s*=\s*["\']([^"\']+)["\']/i', $tag, $m)
+                && ($url = $this->pageImages->absolute(html_entity_decode($m[1], ENT_QUOTES | ENT_HTML5), $pageUrl))) {
+                return $url;
             }
         }
 

@@ -1,6 +1,8 @@
 <?php
+
 namespace App\Models\Article\Eloquent;
 
+use App\Enums\Article\ArticleSourceEnum;
 use App\Models\Article\ArticleRepository;
 use App\Repositories\EloquentBaseRepository;
 
@@ -23,6 +25,7 @@ class EloquentArticleRepository extends EloquentBaseRepository implements Articl
     {
         $model->fill($data);
         $model->save();
+
         return $model;
     }
 
@@ -51,7 +54,7 @@ class EloquentArticleRepository extends EloquentBaseRepository implements Articl
         return $this->model::whereIn('id', $ids)->delete();
     }
 
-    public function webPaginate(?string $categorySlug, ?string $search, ?int $lang, int $perPage, ?array $categoryIds = null)
+    public function webPaginate(?string $categorySlug, ?string $search, ?int $lang, int $perPage, ?array $categoryIds = null, string $sort = 'latest', $viewer = null)
     {
         // Case-insensitive, with % and _ typed by the reader treated as literal characters
         $like = $search !== null && $search !== '' ? '%'.addcslashes(mb_strtolower($search), '%_\\').'%' : null;
@@ -60,6 +63,7 @@ class EloquentArticleRepository extends EloquentBaseRepository implements Articl
             ->published()
             ->with(['category', 'media'])
             ->withEngagementCounts()
+            ->withViewerFlags($viewer)
             ->when($categorySlug, fn ($q) => $q->whereHas('category', fn ($c) => $c->where('slug', $categorySlug)))
             ->when($categoryIds !== null, fn ($q) => $q->whereIn('article_category_id', $categoryIds))
             ->when($lang, fn ($q) => $q->where('lang', $lang))
@@ -69,18 +73,20 @@ class EloquentArticleRepository extends EloquentBaseRepository implements Articl
                     $s->orWhereRaw("LOWER(JSON_EXTRACT({$column}, ?)) LIKE ?", [$path, $like]);
                 }
             }))
+            ->when($sort === 'popular', fn ($q) => $q->orderByDesc('likes_count')->orderByDesc('comments_count'))
             ->orderByDesc('published_at')
             ->orderByDesc('id')
             ->paginate($perPage);
     }
 
-    public function webFeatured(int $limit)
+    public function webFeatured(int $limit, $viewer = null)
     {
         return $this->model::query()
             ->published()
             ->where('is_featured', true)
             ->with(['category', 'media'])
             ->withEngagementCounts()
+            ->withViewerFlags($viewer)
             ->orderByDesc('published_at')
             ->limit($limit)
             ->get();
@@ -105,6 +111,17 @@ class EloquentArticleRepository extends EloquentBaseRepository implements Articl
     public function slugExists(string $slug): bool
     {
         return $this->model::withTrashed()->where('slug', $slug)->exists();
+    }
+
+    public function rssWithoutCover(int $limit)
+    {
+        return $this->model::query()
+            ->where('source', ArticleSourceEnum::RSS->value)
+            ->whereNotNull('source_url')
+            ->where(fn ($q) => $q->whereNull('image_url')->orWhere('image_url', ''))
+            ->latest('published_at')
+            ->limit($limit)
+            ->get();
     }
 
     /* ----------------------------- Reader engagement ----------------------------- */
@@ -139,6 +156,7 @@ class EloquentArticleRepository extends EloquentBaseRepository implements Articl
             ->published()
             ->with(['category', 'media'])
             ->withEngagementCounts()
+            ->withViewerFlags($user)
             ->orderByPivot('created_at', 'desc')
             ->paginate($perPage);
     }

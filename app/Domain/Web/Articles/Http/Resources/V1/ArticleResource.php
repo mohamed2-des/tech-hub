@@ -29,6 +29,10 @@ class ArticleResource extends JsonResource
             // Loaded by the withEngagementCounts() scope on every web query
             'likes_count' => (int) ($this->likes_count ?? 0),
             'comments_count' => (int) ($this->comments_count ?? 0),
+            // The signed-in reader's state, loaded by withViewerFlags(); null for guests
+            'viewer' => array_key_exists('viewer_liked', $this->resource->getAttributes())
+                ? ['liked' => (bool) $this->viewer_liked, 'bookmarked' => (bool) $this->viewer_bookmarked]
+                : null,
         ];
     }
 }

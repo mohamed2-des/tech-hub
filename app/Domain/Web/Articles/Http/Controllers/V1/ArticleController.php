@@ -16,9 +16,10 @@ class ArticleController extends Controller
 {
     public function __construct(private ArticleService $articleService) {}
 
+    /** Public; a Bearer token, when sent, adds the reader's like/bookmark state to each row. */
     public function index(IndexArticlesRequest $request)
     {
-        $articles = $this->articleService->list(ArticleFilterDTO::fromRequest($request->validated()));
+        $articles = $this->articleService->list(ArticleFilterDTO::fromRequest($request->validated()), $request->user('sanctum'));
 
         return responseSuccess(
             ArticleResource::collection($articles),
@@ -41,10 +42,10 @@ class ArticleController extends Controller
         );
     }
 
-    public function featured()
+    public function featured(Request $request)
     {
         return responseSuccess(
-            ArticleResource::collection($this->articleService->featured()),
+            ArticleResource::collection($this->articleService->featured($request->user('sanctum'))),
             getLogicLang('retrieve_success')
         );
     }

@@ -303,6 +303,9 @@ Non-trivial accessor logic goes in a trait: model-specific ones in `app/Models/{
   - `SendAdminNotification`, for admin database notifications such as a new comment report.
 - **RSS import:** `php artisan articles:import-rss [--sync]` queues the jobs, or with `--sync` runs them now. It is
   scheduled hourly in `routes/console.php`.
+- **Covers:** for a new item the importer uses the image the feed declares (enclosure / `media:*`), then the
+  article page's `og:image` / `twitter:image` (`PageImageService`), then the first real `<img>` in the item.
+  `php artisan articles:fetch-covers [--limit=100]` fills in imported articles that still have no cover.
 - **Locally**, run `php artisan queue:work` and `php artisan schedule:work`, or imports and notifications won't happen.
 - **Mail:**
   - SMTP (Mailtrap sandbox in development, port 587), with a `MAIL_TIMEOUT`, and sent synchronously.

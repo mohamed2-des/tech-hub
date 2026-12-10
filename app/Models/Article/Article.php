@@ -91,6 +91,22 @@ class Article extends BaseModel
         return $query->withCount(['likers as likes_count', 'comments']);
     }
 
+    /**
+     * The signed-in reader's like/bookmark state on each row (viewer_liked, viewer_bookmarked),
+     * so story cards can show and toggle it. No-op for guests.
+     */
+    public function scopeWithViewerFlags(Builder $query, ?User $viewer): Builder
+    {
+        if (! $viewer) {
+            return $query;
+        }
+
+        return $query->withExists([
+            'likers as viewer_liked' => fn (Builder $q) => $q->whereKey($viewer->getKey()),
+            'savers as viewer_bookmarked' => fn (Builder $q) => $q->whereKey($viewer->getKey()),
+        ]);
+    }
+
     /** Published = active and its publish time has come. */
     public function scopePublished(Builder $query): Builder
     {

@@ -43,6 +43,45 @@ class ArticlesApiTest extends TestCase
             ->assertJsonCount(1, 'data');
     }
 
+    public function test_popular_sort_orders_by_likes_then_comments(): void
+    {
+        $quiet = $this->article('quiet');
+        $liked = $this->article('liked', ['published_at' => now()->subDays(3)]);
+        $discussed = $this->article('discussed', ['published_at' => now()->subDays(2)]);
+        $readers = User::factory()->count(2)->create();
+        $liked->likers()->attach($readers->pluck('id'));
+        $discussed->likers()->attach($readers->first()->id);
+        $discussed->comments()->create(['user_id' => $readers->first()->id, 'body' => 'Nice']);
+
+        $this->getJson('/api/v1/web/articles?sort=popular')
+            ->assertOk()
+            ->assertJsonPath('data.0.slug', 'liked')
+            ->assertJsonPath('data.1.slug', 'discussed')
+            ->assertJsonPath('data.2.slug', $quiet->slug);
+
+        $this->getJson('/api/v1/web/articles?sort=random')->assertStatus(422);
+    }
+
+    public function test_list_rows_carry_the_readers_own_state_only_when_signed_in(): void
+    {
+        $liked = $this->article('liked');
+        $saved = $this->article('saved', ['published_at' => now()->subDay()]);
+        $reader = User::factory()->create();
+        $liked->likers()->attach($reader->id);
+        $saved->savers()->attach($reader->id);
+        $liked->likers()->attach(User::factory()->create()->id); // someone else's like
+
+        $this->getJson('/api/v1/web/articles')->assertOk()->assertJsonPath('data.0.viewer', null);
+
+        $token = $reader->createToken('web')->plainTextToken;
+        $this->withToken($token)->getJson('/api/v1/web/articles')
+            ->assertOk()
+            ->assertJsonPath('data.0.slug', 'liked')
+            ->assertJsonPath('data.0.viewer', ['liked' => true, 'bookmarked' => false])
+            ->assertJsonPath('data.0.likes_count', 2)
+            ->assertJsonPath('data.1.viewer', ['liked' => false, 'bookmarked' => true]);
+    }
+
     public function test_filters_by_category(): void
     {
         $this->article('in-news');
