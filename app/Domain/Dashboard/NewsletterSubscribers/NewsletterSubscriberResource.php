@@ -2,6 +2,7 @@
 
 namespace App\Domain\Dashboard\NewsletterSubscribers;
 
+use App\Domain\Dashboard\Concerns\HasNewRecordsBadge;
 use App\Domain\Dashboard\NewsletterSubscribers\Pages\ListNewsletterSubscribers;
 use App\Domain\Dashboard\NewsletterSubscribers\Tables\NewsletterSubscribersTable;
 use App\Models\NewsletterSubscriber\NewsletterSubscriber;
@@ -12,6 +13,8 @@ use Filament\Tables\Table;
 
 class NewsletterSubscriberResource extends Resource
 {
+    use HasNewRecordsBadge;
+
     protected static ?string $model = NewsletterSubscriber::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedEnvelopeOpen;

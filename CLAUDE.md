@@ -104,7 +104,6 @@ app/
 ├── Jobs/                          ← ImportRssFeedJob, SendAdminNotification
 ├── Notifications/                 ← AdminDatabaseNotification, Reader/VerifyReaderEmail, Reader/ResetReaderPassword
 ├── Console/Commands/              ← ImportRssFeedsCommand, MakeDomainCommand, MakeModelCommand
-├── Settings/                      ← ContentSettings, MediaSettings (spatie settings)
 └── Providers/                     ← RepositoryProvider, Filament/AdminPanelProvider
 ```
 
@@ -145,7 +144,7 @@ and no "edited" lock is needed.
 | `Newsletter` | `POST newsletter/subscribe` | Throttled |
 | `Share` | `GET /s/{slug}` in **`routes/web.php`** | An Open Graph page for link previews that redirects to the frontend article (ADR-008) |
 
-Core content: `GET /api/v1/static/{privacy,terms,about-us,social-links,faqs}`, `POST /api/v1/static/contact-us`.
+Core content: `GET /api/v1/static/faqs`, `POST /api/v1/static/contact-us` (throttled 5/min; notifies admins). The template's about/privacy/terms and social-link settings were removed on 2026-12-12 (the user does not want them); `database/settings` keeps their history.
 
 Paths are kebab-case, resources plural. Apply `auth:sanctum` when sibling routes in the group use it.
 
@@ -177,7 +176,6 @@ Paths are kebab-case, resources plural. Apply `auth:sanctum` when sibling routes
 **`app/Core/Helpers/helper.php`:**
 - `responseSuccess`, `responseError`, `responsePagination`;
 - `getLogicLang('key')` → `logic.php`, and `getVdLang('key')` → `errors.php`;
-- `setting('content'|'media', $name)` / `settings()`;
 - `getDefaultImage`, `getModelUrl`.
 
 **`DTOInterface`.** Every DTO implements it, and the factory is always `fromRequest()`:
@@ -319,7 +317,7 @@ Non-trivial accessor logic goes in a trait: model-specific ones in `app/Models/{
 - The panel lives in `app/Providers/Filament/AdminPanelProvider.php`. Resources, pages and widgets are
   auto-discovered under `Domain/Dashboard`.
 - Modules: `Articles`, `ArticleCategories`, `RssFeeds`, `Comments`, `CommentReports`, `Users` (readers),
-  `NewsletterSubscribers`, `FAQs`, `ContactUs`, `Settings`, `Roles`.
+  `NewsletterSubscribers`, `FAQs`, `ContactUs`, `Roles`.
 - **Shield permissions** use the format `ViewAny:Model` (e.g. `'ViewAny:'.class_basename($model)`). Regenerate
   them after adding a resource.
 - **Dashboard home:**
@@ -333,6 +331,7 @@ Non-trivial accessor logic goes in a trait: model-specific ones in `app/Models/{
     `php artisan filament:assets` and commit `public/css/app/admin-theme.css` too;
   - the Alexandria font is self-hosted in `public/fonts/alexandria`, and the "TechHub" wordmark is an SVG in `resources/views/filament/brand.blade.php` (no font);
   - the brand (logo mark + the "TechHub" wordmark, the same in Arabic and English) is `resources/views/filament/brand.blade.php`.
+  - nav badges: red = waiting for action (pending reports, unread contact messages, active feeds whose last sync failed); blue = new since this admin last opened the list (comments, readers, newsletter subscribers), via `app/Domain/Dashboard/Concerns/HasNewRecordsBadge.php` and a `markSeen()` call in the list page's `mount()`.
 - **Comment moderation** (remove the comment, dismiss reports, suspend the author) goes through
   `Moderation/CommentModerationService`, never inline in a table action.
 

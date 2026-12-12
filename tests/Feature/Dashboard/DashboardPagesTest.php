@@ -10,8 +10,6 @@ use App\Domain\Dashboard\ContactUs\Pages\ListContactUs;
 use App\Domain\Dashboard\FAQs\Pages\ListFaqs;
 use App\Domain\Dashboard\NewsletterSubscribers\Pages\ListNewsletterSubscribers;
 use App\Domain\Dashboard\RssFeeds\Pages\ListRssFeeds;
-use App\Domain\Dashboard\Settings\Pages\ManageContent;
-use App\Domain\Dashboard\Settings\Pages\ManageMedia;
 use App\Domain\Dashboard\Users\Pages\ListUsers;
 use App\Models\Admin\Admin;
 use Filament\Facades\Filament;
@@ -50,8 +48,6 @@ class DashboardPagesTest extends TestCase
             'comment reports' => [ListCommentReports::class],
             'faqs' => [ListFaqs::class],
             'users' => [ListUsers::class],
-            'settings content' => [ManageContent::class],
-            'settings media' => [ManageMedia::class],
         ];
     }
 

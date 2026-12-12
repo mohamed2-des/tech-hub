@@ -2,6 +2,7 @@
 
 namespace App\Domain\Dashboard\Users;
 
+use App\Domain\Dashboard\Concerns\HasNewRecordsBadge;
 use App\Domain\Dashboard\Users\Pages\ListUsers;
 use App\Domain\Dashboard\Users\Pages\ViewUser;
 use App\Domain\Dashboard\Users\Schemas\UserInfolist;
@@ -21,6 +22,8 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
  */
 class UserResource extends Resource
 {
+    use HasNewRecordsBadge;
+
     protected static ?string $model = User::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUsers;

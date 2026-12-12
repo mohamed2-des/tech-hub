@@ -1,7 +1,5 @@
 <?php
 
-use App\Settings\ContentSettings;
-use App\Settings\MediaSettings;
 
 if (!function_exists('getModelUrl')) {
     function getModelUrl($model)
@@ -66,35 +64,6 @@ if (!function_exists('responsePagination')) {
             'total' => $model->total(),
             'per_page' => $model->perPage(),
         ];
-    }
-}
-
-
-if(!function_exists('settings')){
-    function settings()
-    {
-        return [
-            app(ContentSettings::class),
-            app(MediaSettings::class),
-        ];
-    }
-}
-
-if(!function_exists('setting')){
-    function setting($group, $name)
-    {
-            switch ($group) {
-                case 'content':
-                        $settings = app(ContentSettings::class);
-                    break;
-                case 'media':
-                        $settings = app(MediaSettings::class);
-                    break;
-                default:
-                    return null;
-            }
-
-        return $settings->{$name} ?? null;
     }
 }
 

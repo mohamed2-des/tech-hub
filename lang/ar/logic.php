@@ -136,4 +136,6 @@ return [
     'report_status_removed' => 'حُذف التعليق',
     'admin_new_report_title' => 'بلاغ جديد على تعليق',
     'admin_new_report_body' => 'أبلغ :reporter عن تعليق :author بسبب: :reason',
+    'admin_new_contact_title' => 'رسالة تواصل جديدة',
+    'admin_new_contact_body' => ':name: :subject',
 ];

@@ -7,6 +7,7 @@ use App\Domain\Dashboard\RssFeeds\Pages\EditRssFeed;
 use App\Domain\Dashboard\RssFeeds\Pages\ListRssFeeds;
 use App\Domain\Dashboard\RssFeeds\Schemas\RssFeedForm;
 use App\Domain\Dashboard\RssFeeds\Tables\RssFeedsTable;
+use App\Enums\RssFeed\RssSyncStatusEnum;
 use App\Models\RssFeed\RssFeed;
 use BackedEnum;
 use Filament\Resources\Resource;
@@ -21,6 +22,26 @@ class RssFeedResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRss;
 
     protected static ?int $navigationSort = 3;
+
+    /** Active feeds whose last sync failed: they need a look (wrong URL, the site is down...). */
+    public static function getNavigationBadge(): ?string
+    {
+        $failing = static::getModel()::where('is_active', true)
+            ->where('last_sync_status', RssSyncStatusEnum::FAILED->value)
+            ->count();
+
+        return $failing > 0 ? (string) $failing : null;
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'danger';
+    }
+
+    public static function getNavigationBadgeTooltip(): ?string
+    {
+        return __('dashboard.rss_feeds.badge_tooltip');
+    }
 
     public static function getNavigationGroup(): ?string
     {

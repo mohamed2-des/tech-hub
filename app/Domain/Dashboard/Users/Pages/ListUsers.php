@@ -9,4 +9,12 @@ use Filament\Resources\Pages\ListRecords;
 class ListUsers extends ListRecords
 {
     protected static string $resource = UserResource::class;
+
+    public function mount(): void
+    {
+        parent::mount();
+
+        // Opening the list clears the "new readers" badge for this admin
+        UserResource::markSeen();
+    }
 }

@@ -5,7 +5,6 @@ return [
 
  
 
-    'settings' => 'Settings',
 
 
     'admin' => [
@@ -79,9 +78,34 @@ return [
         'delete_blocked' => 'This section still has articles or feeds. Move them first.',
         'delete_blocked_some' => ':count section(s) were not deleted because they still have articles or feeds.',
     ],
+    'contact_us' => [
+        'navigation_group' => 'Content',
+        'singular' => 'Contact message',
+        'plural' => 'Contact messages',
+        'badge_tooltip' => 'Unread messages',
+        'basic_info' => 'Sender',
+        'name' => 'Name',
+        'email' => 'Email',
+        'phone' => 'Phone',
+        'subject' => 'Subject',
+        'message' => 'Message',
+        'message_section' => 'Message',
+        'is_read' => 'Read',
+        'read' => 'Read',
+        'unread' => 'Unread',
+        'read_status' => 'Read status',
+        'read_only' => 'Read only',
+        'unread_only' => 'Unread only',
+        'all' => 'All',
+        'settings' => 'Settings',
+        'meta_info' => 'Details',
+        'created_at' => 'Sent at',
+        'updated_at' => 'Updated at',
+    ],
     'rss_feeds' => [
         'singular' => 'RSS feed',
         'plural' => 'RSS feeds',
+        'badge_tooltip' => 'Feeds whose last sync failed',
         'name' => 'Source name',
         'url' => 'Feed URL',
         'category' => 'Default section',
@@ -157,6 +181,7 @@ return [
     'comment_reports' => [
         'singular' => 'Report',
         'plural' => 'Reports',
+        'badge_tooltip' => 'Reports waiting for review',
         'status' => 'Status',
         'reason' => 'Reason',
         'note' => 'Reader’s note',
@@ -187,4 +212,6 @@ return [
         'feeds_heading' => 'RSS source health',
         'feeds_empty' => 'No sources yet',
     ],
+
+    'new_since_last_visit' => 'New since your last visit',
 ];

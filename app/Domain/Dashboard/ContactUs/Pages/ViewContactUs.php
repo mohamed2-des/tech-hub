@@ -9,11 +9,14 @@ class ViewContactUs extends ViewRecord
 {
     protected static string $resource = ContactUsResource::class;
 
-    protected function mutateFormDataBeforeFill(array $data): array
+    public function mount(int|string $record): void
     {
-        // Mark as read when viewing
-        $this->record->update(['is_read' => true]);
-        return $data;
+        parent::mount($record);
+
+        // Opening a message marks it read (and lowers the nav badge). This lives in mount(): the page
+        // shows an infolist, so Filament never fills a form and mutateFormDataBeforeFill() never ran
+        if (! $this->record->is_read) {
+            $this->record->update(['is_read' => true]);
+        }
     }
 }
-

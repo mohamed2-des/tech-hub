@@ -52,6 +52,11 @@ class CommentReportResource extends Resource
         return 'danger';
     }
 
+    public static function getNavigationBadgeTooltip(): ?string
+    {
+        return __('dashboard.comment_reports.badge_tooltip');
+    }
+
     public static function table(Table $table): Table
     {
         return CommentReportsTable::configure($table);

@@ -61,7 +61,6 @@ class AdminPanelProvider extends PanelProvider
             ->databaseNotificationsPolling('20s')
             ->discoverResources(in: app_path('Domain/Dashboard'), for: 'App\Domain\Dashboard')
             ->discoverPages(in: app_path('Domain/Dashboard/Pages'), for: 'App\Domain\Dashboard\Pages')
-            ->discoverPages(in: app_path('Domain/Dashboard/Settings/Pages'), for: 'App\Domain\Dashboard\Settings\Pages')
             ->pages([
                 Dashboard::class,
             ])

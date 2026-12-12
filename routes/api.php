@@ -2,7 +2,6 @@
 
 use App\Domain\Core\ContactUs\Http\Controllers\V1\ContactUsController;
 use App\Domain\Core\Faq\Http\Controllers\V1\FaqController;
-use App\Domain\Core\Shared\Http\Controllers\V1\SharedController;
 use App\Domain\Web\Account\Http\Controllers\V1\AccountController;
 use App\Domain\Web\Articles\Http\Controllers\V1\ArticleController;
 use App\Domain\Web\Auth\Http\Controllers\V1\AuthController;
@@ -84,11 +83,8 @@ Route::prefix('v1')->group(function () {
     |--------------------------------------------------------------------------
     */
     Route::prefix('static')->group(function () {
-        Route::get('/privacy', [SharedController::class, 'privacyPolicy']);
-        Route::get('/terms', [SharedController::class, 'termsAndConditions']);
-        Route::get('/about-us', [SharedController::class, 'aboutUs']);
-        Route::get('/social-links', [SharedController::class, 'media']);
         Route::get('/faqs', [FaqController::class, 'index']);
-        Route::post('/contact-us', [ContactUsController::class, 'store']);
+        // Open to guests, so limited: five messages a minute per visitor
+        Route::post('/contact-us', [ContactUsController::class, 'store'])->middleware('throttle:5,1');
     });
 });

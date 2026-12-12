@@ -22,6 +22,24 @@ class ContactUsResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'name';
 
+    /** Messages nobody has opened yet; opening one marks it read (ViewContactUs). */
+    public static function getNavigationBadge(): ?string
+    {
+        $unread = static::getModel()::where('is_read', false)->count();
+
+        return $unread > 0 ? (string) $unread : null;
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'danger';
+    }
+
+    public static function getNavigationBadgeTooltip(): ?string
+    {
+        return __('dashboard.contact_us.badge_tooltip');
+    }
+
     public static function getNavigationGroup(): ?string
     {
         return __('dashboard.contact_us.navigation_group');

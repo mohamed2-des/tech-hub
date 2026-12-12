@@ -46,7 +46,7 @@ return [
     'subject_max' => 'Subject may not exceed 255 characters.',
     'message_required' => 'Message is required.',
     'message_string' => 'Message must be a string.',
-    'message_max' => 'Message may not exceed 1000 characters.',
+    'message_max' => 'Message may not exceed 2000 characters.',
     'message_must_be_string' => 'Message must be a string.',
     'message_too_long' => 'Message is too long.',
 

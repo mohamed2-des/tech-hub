@@ -130,4 +130,6 @@ The Tech Hub team",
     'report_status_removed' => 'Comment removed',
     'admin_new_report_title' => 'New report on a comment',
     'admin_new_report_body' => ':reporter reported a comment by :author for: :reason',
+    'admin_new_contact_title' => 'New contact message',
+    'admin_new_contact_body' => ':name: :subject',
 ];

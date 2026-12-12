@@ -6,6 +6,7 @@ use App\Domain\Dashboard\Comments\Pages\ListComments;
 use App\Domain\Dashboard\Comments\Pages\ViewComment;
 use App\Domain\Dashboard\Comments\Schemas\CommentInfolist;
 use App\Domain\Dashboard\Comments\Tables\CommentsTable;
+use App\Domain\Dashboard\Concerns\HasNewRecordsBadge;
 use App\Models\Comment\Comment;
 use BackedEnum;
 use Filament\Resources\Resource;
@@ -18,6 +19,8 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 /** Reader comments; admins review and remove them (readers write them on the website). */
 class CommentResource extends Resource
 {
+    use HasNewRecordsBadge;
+
     protected static ?string $model = Comment::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChatBubbleLeftRight;
