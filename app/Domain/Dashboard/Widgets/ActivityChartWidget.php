@@ -13,9 +13,9 @@ class ActivityChartWidget extends ChartWidget
     private const DAYS = 30;
 
     /** One pair for both modes: each is at least 3:1 on the light card and on the dark one */
-    private const ARTICLES_COLOR = '#cc6128';
+    private const ARTICLES_COLOR = '#2f7bf0';
 
-    private const READERS_COLOR = '#0c918b';
+    private const READERS_COLOR = '#cc7722';
 
     protected static ?int $sort = 2;
 
@@ -43,7 +43,7 @@ class ActivityChartWidget extends ChartWidget
                     'label' => __('dashboard.stats.chart_articles'),
                     'data' => $trend['articles'],
                     'borderColor' => self::ARTICLES_COLOR,
-                    'backgroundColor' => 'rgba(204, 97, 40, 0.1)',
+                    'backgroundColor' => 'rgba(47, 123, 240, 0.1)',
                     'fill' => true,
                     'tension' => 0.3,
                 ],

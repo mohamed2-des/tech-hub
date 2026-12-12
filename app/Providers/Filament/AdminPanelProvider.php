@@ -6,6 +6,7 @@ use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Pages\Dashboard;
 use Filament\Support\Assets\Css;
+use Filament\Support\Facades\FilamentAsset;
 use Filament\FontProviders\LocalFontProvider;
 use Filament\Widgets\AccountWidget;
 use Filament\Widgets\FilamentInfoWidget;
@@ -27,6 +28,11 @@ class AdminPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
     {
+        // The theme's URL carries a hash of the published file, so browsers fetch it again after
+        // every `php artisan filament:assets` instead of keeping a stale copy
+        $theme = public_path('css/app/admin-theme.css');
+        FilamentAsset::appVersion(is_file($theme) ? substr((string) md5_file($theme), 0, 10) : null);
+
         return $panel
             ->default()
             ->id('admin')
@@ -35,7 +41,10 @@ class AdminPanelProvider extends PanelProvider
             ->login()
             ->authGuard('admin')
             ->brandName('Tech Hub')
-            ->favicon(asset('favicon.svg'))
+            ->brandLogo(fn () => view('filament.brand'))
+            ->brandLogoHeight('2.25rem')
+            // Versioned by content: Chrome keeps tab icons per URL, so a changed icon needs a new URL
+            ->favicon(asset('favicon.svg').'?v='.substr((string) md5_file(public_path('favicon.svg')), 0, 10))
             ->colors(AdminTheme::colors())
             // The faces are declared in the theme file, so no font is fetched from a CDN. The regular
             // weight is preloaded because the chart canvas draws its labels once, on load

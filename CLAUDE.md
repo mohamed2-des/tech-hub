@@ -331,7 +331,8 @@ Non-trivial accessor logic goes in a trait: model-specific ones in `app/Models/{
     in resources, never hex values;
   - the rest in `resources/css/filament/admin-theme.css`. There is no Vite build: after editing it run
     `php artisan filament:assets` and commit `public/css/app/admin-theme.css` too;
-  - the Alexandria font is self-hosted in `public/fonts/alexandria`.
+  - the Alexandria font is self-hosted in `public/fonts/alexandria`, and the "TechHub" wordmark is an SVG in `resources/views/filament/brand.blade.php` (no font);
+  - the brand (logo mark + the "TechHub" wordmark, the same in Arabic and English) is `resources/views/filament/brand.blade.php`.
 - **Comment moderation** (remove the comment, dismiss reports, suspend the author) goes through
   `Moderation/CommentModerationService`, never inline in a table action.
 

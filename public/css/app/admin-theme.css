@@ -1,5 +1,5 @@
 /*
- * Admin panel theme: the website's look (cream paper, brown ink, burnt orange) in light and dark.
+ * Admin panel theme: the website's look (Concept A: off-white, slate, the logo's blue) in light and dark.
  *
  * The colour scales come from App\Providers\Filament\AdminTheme. This file only adds what they
  * cannot express. Filament's own CSS sits in cascade layers, so these unlayered rules win.
@@ -77,7 +77,7 @@
 
 :root {
     /* Cards, inputs and menus in the light mode; text in the dark mode */
-    --color-white: #fdf9f0;
+    --color-white: #ffffff;
 
     --radius-md: 0.5rem;
     --radius-lg: 0.625rem;
@@ -88,23 +88,35 @@
     --th-hover: var(--gray-50);
 }
 
-/* The last step of the gray scale is the dark ground; as text on cream it is the site's ink */
+/* The last step of the gray scale is the dark ground; as text on white it is the site's slate ink */
 :root:not(.dark) {
-    --gray-950: #35211a;
-    --gray-700: #4e372b;
+    --gray-950: #1f2433;
 }
 
 /* `:root.dark`, not `.dark`: Filament prints its own :root scales after this file */
 :root.dark {
-    /* Secondary text needs lighter steps on brown than on cream */
-    --gray-200: #eadfcb;
-    --gray-300: #dccdb5;
-    --gray-400: #cdbba2;
-    --gray-500: #a6907a;
+    --color-white: #e3e6eb;
 
-    --th-rule: #422c1f;
-    --th-field-rule: #5f4636;
-    --th-hover: #342016;
+    /* The website's night values: deeper blue fills (600, hover 500), the bright blue for text (400) */
+    --primary-400: #5aa9ff;
+    --primary-500: #1f56b0;
+    --primary-600: #2563c9;
+    --danger-400: #f28b8b;
+    --danger-500: #a02c38;
+    --danger-600: #b73441;
+    --success-400: #7fddbf;
+    --warning-400: #f0b45c;
+    --info-400: #4fd1c1;
+
+    /* Secondary text needs lighter steps on slate */
+    --gray-200: #e3e6eb;
+    --gray-300: #c9ced8;
+    --gray-400: #a0a7b4;
+    --gray-500: #8a91a0;
+
+    --th-rule: #2a2f38;
+    --th-field-rule: #3a414d;
+    --th-hover: #20242b;
 
     color-scheme: dark;
 }
@@ -129,12 +141,23 @@
 
 .fi-dropdown-panel,
 .fi-modal > .fi-modal-window-ctn > .fi-modal-window {
-    --tw-shadow: 0 12px 28px -12px rgb(53 33 26 / 0.35);
+    --tw-shadow: 0 12px 28px -12px rgb(31 36 51 / 0.2);
     --tw-ring-color: var(--th-rule);
 }
 
 .fi-modal-close-overlay {
-    background-color: rgb(31 18 12 / 0.55);
+    background-color: rgb(18 20 24 / 0.55);
+}
+
+/* ---------- Brand ---------- */
+
+/* The wordmark keeps the logo sheet's colours: ink and blue by day, light and light blue at night */
+.dark .th-wm-tech {
+    fill: #e3e6eb;
+}
+
+.dark .th-wm-hub {
+    fill: #5aa9ff;
 }
 
 /* ---------- Fields ---------- */
@@ -147,6 +170,20 @@
 .fi-body textarea::placeholder {
     color: var(--gray-500);
     opacity: 1;
+}
+
+/* 500 is a fill at night, too deep for a focus ring */
+.dark .fi-input-wrp:not(.fi-disabled):not(.fi-invalid):focus-within {
+    --tw-ring-color: var(--primary-400);
+}
+
+.dark .fi-input-wrp.fi-invalid {
+    --tw-ring-color: var(--danger-400);
+}
+
+/* The pale 400 step would hide the cream knob */
+.dark .fi-toggle.fi-color {
+    background-color: var(--color-500);
 }
 
 /* Articles are written in Arabic: a monospace face breaks the joined letters apart */
@@ -173,7 +210,7 @@
 
 ::selection {
     background-color: var(--primary-200);
-    color: #35211a;
+    color: #1f2433;
 }
 
 .fi-body {

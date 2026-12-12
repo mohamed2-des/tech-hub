@@ -16,7 +16,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Hash;
 
 /**
- * Demo content for presentations: tracks, team-written articles in Arabic and English, readers,
+ * Demo content for presentations: tracks, team-written articles (short pieces and long reads) in Arabic and English, readers,
  * likes, saves, comments with replies and a few pending reports.
  *
  * Additive and safe to run again: rows are matched by slug / email, so nothing is duplicated
@@ -100,7 +100,8 @@ class DemoContentSeeder extends Seeder
     /** @param array<string, ArticleCategory> $categories */
     private function articles(array $categories): Collection
     {
-        return collect(DemoArticles::all())->values()->map(function (array $a, int $i) use ($categories) {
+        // Long reads first: they are the newest and fill the top of the front page
+        return collect([...DemoLongReads::all(), ...DemoArticles::all()])->values()->map(function (array $a, int $i) use ($categories) {
             $text = fn (string $value) => ['ar' => $value, 'en' => $value];
 
             return Article::updateOrCreate(
@@ -163,12 +164,12 @@ class DemoContentSeeder extends Seeder
         ];
         $spam = 'اربح ١٠٠٠ دولار يوميًا من البيت!! ادخل الرابط في البروفايل';
 
-        // Re-running the seeder should not stack more comments
-        if (Comment::whereIn('user_id', $readers->pluck('id'))->exists()) {
-            return;
-        }
-
         $articles->each(function (Article $article, int $i) use ($readers, $ar, $arReplies, $en, $enReplies) {
+            // Re-running the seeder should not stack more comments; articles added later still get theirs
+            if ($article->comments()->whereIn('user_id', $readers->pluck('id'))->exists()) {
+                return;
+            }
+
             $arabic = $article->lang === LangEnum::ARABIC->value;
             $pool = $arabic ? $ar : $en;
             $replies = $arabic ? $arReplies : $enReplies;
