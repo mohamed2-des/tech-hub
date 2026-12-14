@@ -23,6 +23,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Behind the Coolify proxy: keep https and the real client IP
+        $middleware->trustProxies(at: '*');
+
         // Apply SetApiLocale middleware to all API routes
         $middleware->api(append: [
             \App\Http\Middleware\SetApiLocale::class,
